@@ -3,7 +3,7 @@
        for the current language. Each part is the edition's day number modulo its list's
        length; the lengths share no factor, so no sentence repeats until all are used.
        scripts/briefing-claims.py mirrors this choice; change both together. */ -}}
-{{- $c := index site.Data.briefing_claims site.Language.Lang -}}
+{{- $c := index hugo.Data.briefing_claims site.Language.Lang -}}
 {{- $kept := .kept }}{{ $of := .of -}}
 {{- $day := div (time .date).Unix 86400 -}}
 {{- $pick := slice -}}

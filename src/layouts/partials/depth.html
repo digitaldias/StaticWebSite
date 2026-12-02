@@ -2,7 +2,7 @@
    else dict: from, to (100-400), sections (slice of dict id level), stop (the first section past the gist,
    when the post opens at 200 or below), skip (the FAQ heading's id, where a gist reader can jump to). */ -}}
 {{- $out := dict -}}
-{{- with .File }}{{ with index site.Data.depth .ContentBaseName }}
+{{- with .File }}{{ with index hugo.Data.depth .ContentBaseName }}
   {{- $cut := site.Params.depth.cutoffs -}}
   {{- $ids := dict -}}
   {{- $skip := "" -}}

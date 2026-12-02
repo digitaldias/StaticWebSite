@@ -23,7 +23,7 @@ Pedro Dias
 ## Norwegian (Norsk)
 
 - [Norsk forside]({{ site.BaseURL }}nb/): The Norwegian bokmål edition of the site. Every post above has a Norwegian translation.
-{{ range site.Sites -}}{{- if eq .Language.Lang "nb" -}}
+{{ range hugo.Sites -}}{{- if eq .Language.Lang "nb" -}}
 {{ range (where .RegularPages "Section" "blog").ByDate.Reverse -}}
 {{ $md := "" }}{{ with .OutputFormats.Get "markdown" }}{{ $md = .Permalink }}{{ else }}{{ $md = .Permalink }}{{ end -}}
 - [{{ .Title }}]({{ $md }}): {{ .Params.tldr | default .Params.description | replaceRE `\s+` " " | strings.TrimSpace }}

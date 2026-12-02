@@ -27,7 +27,7 @@
       <div class="about-text lift">
         {{ .Content | safeHTML }}
       </div>
-      {{- with site.Data.track }}
+      {{- with hugo.Data.track }}
       <div class="track">
         {{- range . }}
         <div class="reveal"><span>{{ if eq .year "Now" }}{{ i18n "now" }}{{ else }}{{ .year | default "—" }}{{ end }}</span>{{ partial "loc.html" (dict "d" . "k" "text") }}</div>

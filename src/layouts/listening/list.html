@@ -7,7 +7,7 @@
     {{- end }}
   </header>
   <ol class="days">
-    {{- range $i, $e := site.Data.listening }}
+    {{- range $i, $e := hugo.Data.listening }}
     <li class="day reveal">
       <time datetime="{{ time.Format "2006-01-02" $e.date }}">{{ time.Format "2 Jan 2006" $e.date }}</time>
       <ul>
