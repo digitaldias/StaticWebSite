@@ -142,5 +142,59 @@
     "basis": "Search Console 28 dager: /blog/2026-11-02-local-llm-on-a-plane/ 59 visninger på plass rundt 4,7, det tredje mest viste innlegget. Dev.to 7 dager (bare som temasignal): «Stop Paying LLM Prices for an if Statement: A Field Guide to Decision Models» 25 reaksjoner.",
     "why": "Lokale modeller er det temaet som gir søkevisninger etter musikk. Beslutningsmodeller er et tema utviklere leser om nå, og Pedro har et kjørende eksempel på nettstedet.",
     "about": "Hvordan `just depth` lar d3:4b svare på to spørsmål per avsnitt (hva leseren må kunne, hva koden gjør) og hvordan poengene blir nivå 100-400 på Microsofts skala. Leseren får prompten og scriptet. Trenger Pedros erfaring med kalibreringen mot egne etiketter."
+  },
+  {
+    "id": "united-stenger-ai-agenter",
+    "title": "United stenger AI-agentene ute. Jeg slapp dem inn.",
+    "added": "2026-11-17",
+    "status": "ny",
+    "basis": "Hacker News 7 dager til 17.11.: «United Airlines bans AI agents from booking flights on behalf of travelers» 682 poeng, 710 kommentarer (flest kommentarer på lista). Search Console 19.10.–15.11.: /blog/2026-11-06-robots-txt-llms-txt-ai-agents/ 9 visninger, plass 4,6. Cloudflare 7 dager: 11 AI-agenthentinger fordelt på 6 innlegg.",
+    "why": "Debatten om AI-agenter skal slippes inn er varm akkurat nå, og du har tatt motsatt valg av United med egne tall bak. Et innlegg som stiller de to valgene mot hverandre, lenker til robots.txt-innlegget og gir det en grunn til å bli klikket.",
+    "about": "Hva United faktisk forbyr og hvorfor (fra primærkilden, ikke HN-tråden), mot hva du gjorde: robots.txt åpen for alle agenter, llms.txt og index.md per innlegg, og hva agentene har hentet siden. Skillet mellom en agent som leser og en agent som handler på vegne av noen. Leseren får en sjekk: curl med en agents brukeragent mot egen side. Trenger ditt standpunkt: hvor går grensen din for agenter som handler, ikke bare leser?"
+  },
+  {
+    "id": "spotify-api-lytter-na",
+    "title": "Slik henter bloggen hva jeg hører på fra Spotify",
+    "added": "2026-11-17",
+    "status": "ny",
+    "basis": "Search Console 19.10.–15.11.: /listening/ 44 visninger (plass 6,2) og /nb/listening/ 11 (plass 4,1), null klikk. Cloudflare 7 dager: /nb/listening/ 5 visninger, og lesere går /nb/ → /nb/listening/ (3) og videre til /nb/blog/ (2).",
+    "why": "Lyttesiden får visninger i Google og trafikk fra forsiden, men har ingen tekst som forklarer seg selv. Et innlegg om hvordan den lages gir en oppskrift leseren kan kopiere og lenker begge veier; Soho-innlegget viste at musikk og AI trekker lesere fra Facebook.",
+    "about": "Spotify Web API-et for mest spilte artister siste fire uker (just listening / scripts/spotify-top.py), OAuth-oppsettet og hvorfor artistfakta alltid kommer fra API-et, aldri fra hukommelsen. Kobling til Soho-saken: kredittene fortalte mer enn API-et. Leseren får et kjørbart skript og versjonene det er testet på. Trenger ditt svar: om du vil vise lyttehistorikken offentlig i dette omfanget."
+  },
+  {
+    "id": "kjenne-igjen-ai-band",
+    "title": "Slik ser du om et band på Spotify er laget av AI",
+    "added": "2026-11-17",
+    "status": "ny",
+    "basis": "Search Console 19.10.–15.11.: «soho blues band» 27 visninger (plass 7,2), «soho blues band members» 12 (plass 2,1), «soho blues band midnight» 2, null klikk. Cloudflare 7 dager: Soho-innlegget 24 visninger (15 nb, 9 en), Facebook 15 henvisninger.",
+    "why": "Folk søker etter medlemmene i et band som ikke finnes. Innlegget som finnes forteller historien; en sjekkliste svarer på søket og gir leseren noe å bruke på neste mistenkelige band. Det er også typen side AI-svar siterer.",
+    "about": "Konkret sjekkliste: kreditter, utgivelsestakt, artistbilder, konserter, låtskrivere, Spotify API-felt. Lenker til Soho-innlegget. Trenger ditt svar: hvilke tegn du selv så først, og om du har funnet flere slike band etterpå."
+  },
+  {
+    "id": "nar-claude-er-nede",
+    "title": "Når Claude er nede: en lokal modell som reserve",
+    "added": "2026-11-17",
+    "status": "ny",
+    "basis": "Hacker News 7 dager: «Elevated errors on claude.ai, Claude Code, and platform.claude.com» 493 poeng, «Service degradation on Microsoft 365» 1173 poeng. Search Console 19.10.–15.11.: local-llm-on-a-plane 36 visninger (plass ca. 4,5), local-llms-are-not-there-yet 7.",
+    "why": "Nedetid er det folk snakker om denne uka, og flyinnlegget rangerer allerede. Vinkelen er driftsberedskap, ikke hvilken modell du laster ned (den ideen er avvist).",
+    "about": "Hva du faktisk kan gjøre i Claude Code når API-et feiler: Ollama-oppsett som reserve, hvilke oppgaver som tåler en lokal modell og hvilke som ikke gjør det. Trenger ditt svar: om du har opplevd et Claude-brudd midt i arbeid, og hva du gjorde."
+  },
+  {
+    "id": "fraktaler-ett-ar-etter",
+    "title": "Programmeringsspråk for AI-agenter er ikke laget for deg",
+    "added": "2026-12-29",
+    "status": "skrevet",
+    "basis": "Pedros eget forslag 2026-12-29. Forgjengeren er /blog/2025-12-29-beyond-comfort/ (2 norske sidevisninger og 2 AI-agenthentinger siste 7 dager). Cloudflare 7 dager: innleggene med egen prøving og bevis er mest lest (3D-print 21 visninger og 189 AI-agenthentinger, Soho 14 visninger). Blood fikk omtale i Gigazine 24.12.2026. Ingen søketall på fraktaler hos oss.",
+    "why": "Samme oppgave, samme mann, ett års mellomrom: et før og etter få andre kan vise. Språket Blood er nytt og omtalt akkurat nå, så innlegget bør ut raskt.",
+    "about": "Hovedsaken er begrepet: programmeringsspråk laget for at AI-agenter skal skrive dem. Blood og Fractal Flyer er beviset, ikke temaet. Krok: i 2025 skrev Pedro «I never opened the code»; hvis ingen leser koden, hvorfor utforme språket for menneskelige lesere? Kilder: agentlanguages.dev (83 språk, sjekket 2026-12-29), Edicts FEATURE_SPEC.md («No human writes Edict. No human reads Edict source.»), nanolang («designed for machines to write and humans to read»), Kit Langton om Blood sitert hos agentlanguages.dev/languages/blood/ (sjekk mot videoen før bruk), Bloods AGENTS.md (syntaksendringer testes på agent-evals). Motargument som skal med: arXiv 2606.13763 fant at språkvalget fortsatt betyr noe. Leser: utviklere som bruker agenter; de får en sjekkliste for å vurdere et språk og en oppskrift for å lære Claude et ukjent språk. Fakta om appen: video/FACTS.md i fractal-flyer."
+  },
+  {
+    "id": "mandelbrot-forbi-universet",
+    "title": "Zoom forbi universet: når desimalene tar slutt",
+    "added": "2026-12-29",
+    "status": "ny",
+    "basis": "Målt i Fractal Flyer: dykket ender på radius 6 × 10⁻²⁹ (video/FACTS.md). Ingen lesertall på temaet hos oss; dette er en satsing på delbarhet.",
+    "why": "Et bilde alle forstår uten forkunnskaper, og en forklaring utviklere kan prøve med én linje kode. Tåler tiden bedre enn en språknyhet.",
+    "about": "Hvorfor 1,0 og 1,0 + 1e-17 er samme tall i en double, og hvordan perturbasjon løser det: ett punkt med 256 bit på CPU, resten som små forskjeller i f32 på GPU. Video av dykket øverst. Oppfølger til «fraktaler-ett-ar-etter», med lenker begge veier."
   }
 ]

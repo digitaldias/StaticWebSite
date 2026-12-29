@@ -190,32 +190,47 @@ function chartWidths(columns: number): { chart: number; bots: number } {
   return room >= 960 ? { chart: 540, bots: 380 } : { chart: Math.min(room, 680), bots: Math.min(room, 480) }
 }
 
+async function isBlogRoot($: Host): Promise<boolean> {
+  const toml = await $.fs.read(await inRepo($, 'src/hugo.toml')).catch(() => '')
+
+  return toml.includes('digitaldias')
+}
+
+async function setUp($: Host): Promise<void> {
+  await $.command.register({ name: 'desk', description: 'Open the digitaldias.com pane' })
+  const remembered = (await $.store.get(HANDLED_STORE)) as Record<string, string> | undefined
+  if (remembered) {
+    await update($, handled, () => remembered)
+  }
+  $.clock.every(NETWORK_EVERY_MS, () => void refresh($, true))
+  void refresh($, true)
+}
+
 export const register: Register = on => {
   let isHome = false
 
   on('session.start', async ($, e, next) => {
     const started = await next(e)
-    const toml = await $.fs.read(await inRepo($, 'src/hugo.toml')).catch(() => '')
-    isHome = toml.includes('digitaldias')
-    if (!isHome) {
-      return started
+    if (await isBlogRoot($)) {
+      isHome = true
+      await setUp($)
     }
-    await $.command.register({ name: 'desk', description: 'Open the digitaldias.com pane' })
-    const remembered = (await $.store.get(HANDLED_STORE)) as Record<string, string> | undefined
-    if (remembered) {
-      await update($, handled, () => remembered)
+    if (isHome) {
+      void $.ui.open({ id: PANE, title: TITLE })
     }
-    void $.ui.open({ id: PANE, title: TITLE })
-    $.clock.every(NETWORK_EVERY_MS, () => void refresh($, true))
-    void refresh($, true)
 
     return started
   })
 
   // The desktop app attaches after session.start has run, so the open above found no surface (`no-surface`).
-  // Open again when a surface joins; an open of an open pane only retitles it.
+  // A desktop session can also start in a spare folder and move to the repo before it attaches,
+  // so check the root again here. An open of an open pane only retitles it.
   on('session.attach', async ($, e, next) => {
     const attached = await next(e)
+    if (!isHome && (await isBlogRoot($))) {
+      isHome = true
+      await setUp($)
+    }
     if (isHome) {
       void $.ui.open({ id: PANE, title: TITLE })
     }
