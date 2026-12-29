@@ -58,6 +58,8 @@ Ingen spesifikasjon. Jeg fikk seks verdener å fly gjennom, tre av dem i 3D, og 
 
 Det ble rundt 3 900 linjer, om lag 540 av dem Metal-shadere, med 27 tester som alle er grønne. Jeg anslår det til om lag 14 dollar til listepris på API-et, uten de rundt 3 dollarene oppsettet kostet. Appen kjører på Macen min og har ikke gitt meg en eneste feil.
 
+Koden ligger på GitHub: [digitaldias/fractal-flyer](https://github.com/digitaldias/fractal-flyer). For å kjøre den trenger du en Mac med Apple silicon, macOS 15 eller nyere, Blood 0.0.25 og `just`.
+
 Helt knirkefritt gikk det ikke: etter en grov opptelling gjettet Claude sju steder på metodenavn som ikke fantes.
 
 ## Hvis AI forsvinner: hvem kan skrive denne koden da?

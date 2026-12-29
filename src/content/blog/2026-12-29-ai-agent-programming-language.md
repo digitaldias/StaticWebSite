@@ -58,6 +58,8 @@ No spec. I got six worlds to fly through, three of them in 3D, with a guided tou
 
 It came to about 3,900 lines, some 540 of them Metal shaders, with 27 passing tests. My estimate is around $14 at API list price, not counting about $3 for the setup. It runs on my Mac and hasn't thrown an error at me.
 
+The code is on GitHub: [digitaldias/fractal-flyer](https://github.com/digitaldias/fractal-flyer). To run it you need a Mac with Apple silicon, macOS 15 or later, Blood 0.0.25 and `just`.
+
 It wasn't frictionless: by a rough count, Claude guessed method names that didn't exist in seven places.
 
 ## If AI goes away: who can still write this code?
