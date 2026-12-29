@@ -1,0 +1,103 @@
+```blood
+namespace app
+
+@derive(Eq, Ord)
+pub struct Account { name: str, balance: i64 }
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let path = if args.len() > 0 { args[0] } else { "input.txt" }
+        let content = try { std.sys.Fs.read_text(path)? } catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.write_out("no input")?
+                return 2
+            }
+            std.Malformed { .. } => {
+                std.sys.Stdio.write_out("no input")?
+                return 2
+            }
+        }
+        let lines = content.lines()
+        let accounts: Map<str, i64> = Map.new()
+        for i in 0..lines.len() {
+            let line = lines[i]
+            if line.trim().is_empty() { continue }
+            let fields = line.split(" ")
+            if fields.len() < 2 {
+                std.sys.Stdio.write_out("bad line $((i + 1).to_str())")?
+                continue
+            }
+            let cmd = fields[0]
+            let ok = true
+            if cmd != "deposit" && cmd != "withdraw" && cmd != "transfer" {
+                let ok = false
+            }
+            if cmd == "deposit" && fields.len() != 3 {
+                let ok = false
+            }
+            if cmd == "withdraw" && fields.len() != 3 {
+                let ok = false
+            }
+            if cmd == "transfer" && fields.len() != 4 {
+                let ok = false
+            }
+            if !ok {
+                std.sys.Stdio.write_out("bad line $((i + 1).to_str())")?
+                continue
+            }
+            let amount: i64 = -1
+            match std.num.parse_u64(fields[1]) {
+                .Ok(v) => {
+                    if v > 0 { let amount = v.to_i64() }
+                }
+                .Err(_) => {}
+            }
+            if amount <= 0 {
+                std.sys.Stdio.write_out("bad line $((i + 1).to_str())")?
+                continue
+            }
+            if cmd == "deposit" {
+                let name = fields[0]
+                let cur = accounts.lookup(name) ?? 0
+                accounts.insert(name, cur + amount)
+            } else if cmd == "withdraw" {
+                let name = fields[0]
+                let bal = accounts.lookup(name) ?? 0
+                if bal < amount {
+                    std.sys.Stdio.write_out("rejected line $((i + 1).to_str())")?
+                } else {
+                    accounts.insert(name, bal - amount)
+                }
+            } else {
+                let from_name = fields[0]
+                let to_name = fields[1]
+                let from_bal = accounts.lookup(from_name) ?? 0
+                if from_bal < amount {
+                    std.sys.Stdio.write_out("rejected line $((i + 1).to_str())")?
+                } else {
+                    accounts.insert(from_name, from_bal - amount)
+                    let to_bal = accounts.lookup(to_name) ?? 0
+                    accounts.insert(to_name, to_bal + amount)
+                }
+            }
+        }
+        let sorted: Vec<Account> = []
+        accounts.for_each { k, v => { sorted.push(Account { name: k, balance: v }) } }
+        sorted.sort_by { a, b => a.name.cmp(b.name) }
+        for acc in sorted {
+            std.sys.Stdio.write_out("$acc.name $acc.balance")?
+        }
+        return 0
+    }
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected unhandled_failure: `std.sys.IoError` is not handled here — add `std.sys.IoError` to this function's `fails { ... }` clause (`fails { std.sys.IoError }` where it has none), or handle it with `try { ... } catch { std.sys.IoError { .. } => ... }` (app.main) at main.blood:12:17 (expr 21)
+  --> main.blood:12:17
+   |
+12 |                 std.sys.Stdio.write_out("no input")?
+  hint: propagate it with `expr?` (adding `fails { std.sys.IoError }` to the signature), or handle it here: `try { expr? } catch { std.sys.IoError { .. } => ... }` (or `expr ?? fallback` for a default). Inside a `test "..." { ... }` block no `fails` row is needed: a `?` there fails the test with that error
+error: 1 definition(s) refused

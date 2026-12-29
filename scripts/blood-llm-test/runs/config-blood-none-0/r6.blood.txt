@@ -1,0 +1,58 @@
+```blood
+// package.blood
+deps:
+  - std.text
+  - std.os
+  - std.str
+  - std.sort
+```
+
+```blood
+// main.blood
+fn main() {
+    let data = std.os.ReadFile("input.txt")
+    if data.err != nil {
+        std.text.Println("no input")
+        std.os.Exit(2)
+    }
+
+    let lines = std.str.Split(data.value, "\n")
+    let m = map[string]string{}
+
+    for i, line := range lines {
+        let trimmed = std.text.TrimSpace(line)
+        if trimmed == "" || std.text.HasPrefix(trimmed, "#") {
+            continue
+        }
+        let idx = std.str.Index(line, "=")
+        if idx < 0 {
+            std.text.Println("error line " + std.str.Itoa(i+1))
+            std.os.Exit(1)
+        }
+        let key = std.text.TrimSpace(line[:idx])
+        if key == "" {
+            std.text.Println("error line " + std.str.Itoa(i+1))
+            std.os.Exit(1)
+        }
+        let value = std.text.TrimSpace(line[idx+1:])
+        m[key] = value
+    }
+
+    let keys = make([]string, 0, len(m))
+    for k := range m {
+        keys = append(keys, k)
+    }
+    std.sort.Strings(keys)
+
+    for _, k := range keys {
+        std.text.Println(k + "=" + m[k])
+    }
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected syntax_error: `string` is `str` (main.blood) at main.blood:10:24
+  --> main.blood:10:24
+   |
+10 |     let m = map[string]string{}

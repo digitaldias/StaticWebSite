@@ -1,0 +1,119 @@
+```blood
+fn main() {
+    let file = std.fs.open("input.txt")
+    if file.is_err() {
+        std.io.println("no input")
+        std.process.exit(2)
+    }
+    let file = file.unwrap()
+    let accounts = std.collections.HashMap.new()
+    let scanner = std.io.Scanner.new(file)
+    let lineNum = 0
+
+    while scanner.hasNext() {
+        lineNum += 1
+        let line = scanner.nextLine()
+        if std.text.trim(line) == "" {
+            continue
+        }
+        let fields = std.text.split(line, " ")
+        if fields.len() == 0 {
+            std.io.printf("bad line %d\n", lineNum)
+            continue
+        }
+        let cmd = fields[0]
+        if cmd == "deposit" {
+            if fields.len() != 3 {
+                std.io.printf("bad line %d\n", lineNum)
+                continue
+            }
+            let amount = parseAmount(fields[2])
+            if amount.isNone() {
+                std.io.printf("bad line %d\n", lineNum)
+                continue
+            }
+            let amount = amount.unwrap()
+            let current = accounts.get_or(fields[1], 0)
+            accounts.set(fields[1], current + amount)
+        } else if cmd == "withdraw" {
+            if fields.len() != 3 {
+                std.io.printf("bad line %d\n", lineNum)
+                continue
+            }
+            let amount = parseAmount(fields[2])
+            if amount.isNone() {
+                std.io.printf("bad line %d\n", lineNum)
+                continue
+            }
+            let amount = amount.unwrap()
+            let current = accounts.get_or(fields[1], 0)
+            if current < amount {
+                std.io.printf("rejected line %d\n", lineNum)
+                continue
+            }
+            accounts.set(fields[1], current - amount)
+        } else if cmd == "transfer" {
+            if fields.len() != 4 {
+                std.io.printf("bad line %d\n", lineNum)
+                continue
+            }
+            let amount = parseAmount(fields[3])
+            if amount.isNone() {
+                std.io.printf("bad line %d\n", lineNum)
+                continue
+            }
+            let amount = amount.unwrap()
+            let current = accounts.get_or(fields[1], 0)
+            if current < amount {
+                std.io.printf("rejected line %d\n", lineNum)
+                continue
+            }
+            accounts.set(fields[1], current - amount)
+            let target = accounts.get_or(fields[2], 0)
+            accounts.set(fields[2], target + amount)
+        } else {
+            std.io.printf("bad line %d\n", lineNum)
+        }
+    }
+
+    let names = std.collections.ArrayList.new()
+    for name in accounts.keys() {
+        names.add(name)
+    }
+    names.sort()
+
+    for name in names {
+        let balance = accounts.get_or(name, 0)
+        std.io.printf("%s %d\n", name, balance)
+    }
+}
+
+fn parseAmount(s: string) -> Option<u64> {
+    if s.len() == 0 {
+        return Option.None()
+    }
+    for c in s.chars() {
+        if c < '0' || c > '9' {
+            return Option.None()
+        }
+    }
+    let amount = std.text.parseU64(s)
+    if amount.isNone() || amount.unwrap() == 0 {
+        return Option.None()
+    }
+    return amount
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected unbound_name: std.fs.open (main.blood) at main.blood:2:16
+ --> main.blood:2:16
+  |
+2 |     let file = std.fs.open("input.txt")
+  hint: read a file with `std.sys.Fs.read_text(p)?` and write one with `std.sys.write_text(p, text)?`; there are also `std.sys.Fs.list(dir)?`, `std.sys.Fs.stat(p)?`, `std.sys.Fs.exists(p)?`, `std.sys.Fs.copy_file(a, b)?`, and `std.fs_ops.walk_dir(dir)?` for a whole tree
+[load] rejected unbound_name: string (main.blood) at main.blood:90:19
+  --> main.blood:90:19
+   |
+90 | fn parseAmount(s: string) -> Option<u64> {
+  hint: `string` is `str`, the type of a literal such as `"abc"`

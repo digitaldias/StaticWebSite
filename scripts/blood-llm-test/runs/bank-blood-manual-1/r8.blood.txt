@@ -1,0 +1,153 @@
+```blood
+namespace app
+
+@derive(Eq, Ord)
+pub struct Account {
+    pub name: str
+    pub balance: u64
+}
+
+pub fn main() -> u8 fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        let exists = std.sys.Fs.exists("input.txt") catch { std.sys.IoError { .. } => false }
+        if !exists {
+            std.sys.Stdio.write_out("no input\n")?
+            return 2
+        }
+        let content = std.sys.Fs.read_text("input.txt")?
+        let lines = content.lines()
+        let accounts: Vec<Account> = []
+        for (i, line) in lines.iter().enumerate() {
+            if line.trim().is_empty() {
+                continue
+            }
+            let fields = line.split(" ")
+            let n = i.to_u64() + 1
+            if fields.len() < 2 {
+                std.sys.Stdio.write_out("bad line ${n}\n")?
+                continue
+            }
+            let cmd = fields[0]
+            if cmd == "deposit" {
+                if fields.len() != 3 {
+                    std.sys.Stdio.write_out("bad line ${n}\n")?
+                    continue
+                }
+                let name = fields[1]
+                let parsed = std.num.parse_u64(fields[2])
+                if parsed is .Err(_) {
+                    std.sys.Stdio.write_out("bad line ${n}\n")?
+                    continue
+                }
+                let amount = parsed.ok().unwrap_or(0)
+                if amount == 0 {
+                    std.sys.Stdio.write_out("bad line ${n}\n")?
+                    continue
+                }
+                let found = false
+                for j in 0..accounts.len() {
+                    if accounts[j].name == name {
+                        accounts[j].balance += amount
+                        found = true
+                        break
+                    }
+                }
+                if !found {
+                    accounts.push(Account { name, balance: amount })
+                }
+            } else if cmd == "withdraw" {
+                if fields.len() != 3 {
+                    std.sys.Stdio.write_out("bad line ${n}\n")?
+                    continue
+                }
+                let name = fields[1]
+                let parsed = std.num.parse_u64(fields[2])
+                if parsed is .Err(_) {
+                    std.sys.Stdio.write_out("bad line ${n}\n")?
+                    continue
+                }
+                let amount = parsed.ok().unwrap_or(0)
+                if amount == 0 {
+                    std.sys.Stdio.write_out("bad line ${n}\n")?
+                    continue
+                }
+                let found = false
+                for j in 0..accounts.len() {
+                    if accounts[j].name == name {
+                        if accounts[j].balance < amount {
+                            std.sys.Stdio.write_out("rejected line ${n}\n")?
+                        } else {
+                            accounts[j].balance -= amount
+                        }
+                        found = true
+                        break
+                    }
+                }
+                if !found {
+                    std.sys.Stdio.write_out("rejected line ${n}\n")?
+                }
+            } else if cmd == "transfer" {
+                if fields.len() != 4 {
+                    std.sys.Stdio.write_out("bad line ${n}\n")?
+                    continue
+                }
+                let from = fields[1]
+                let to = fields[2]
+                let parsed = std.num.parse_u64(fields[3])
+                if parsed is .Err(_) {
+                    std.sys.Stdio.write_out("bad line ${n}\n")?
+                    continue
+                }
+                let amount = parsed.ok().unwrap_or(0)
+                if amount == 0 {
+                    std.sys.Stdio.write_out("bad line ${n}\n")?
+                    continue
+                }
+                let from_bal = 0u64
+                let from_idx = -1i64
+                for j in 0..accounts.len() {
+                    if accounts[j].name == from {
+                        from_bal = accounts[j].balance
+                        from_idx = j.to_i64()
+                        break
+                    }
+                }
+                if from_bal < amount {
+                    std.sys.Stdio.write_out("rejected line ${n}\n")?
+                    continue
+                }
+                if from_idx >= 0 {
+                    accounts[from_idx.to_u64()].balance -= amount
+                }
+                let to_found = false
+                for j in 0..accounts.len() {
+                    if accounts[j].name == to {
+                        accounts[j].balance += amount
+                        to_found = true
+                        break
+                    }
+                }
+                if !to_found {
+                    accounts.push(Account { name: to, balance: amount })
+                }
+            } else {
+                std.sys.Stdio.write_out("bad line ${n}\n")?
+            }
+        }
+        accounts.sort()
+        for a in accounts {
+            std.sys.Stdio.write_out("${a.name} ${a.balance}\n")?
+        }
+        return 0
+    }
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected dot_call: no method `.iter` on `std.Vec<str>` (app.main) at main.blood:19:26 (expr 34)
+  --> main.blood:19:26
+   |
+19 |         for (i, line) in lines.iter().enumerate() {
+  hint: leave the call out: `for x in xs { ... }` walks a `Vec`, an array, a slice or a range; use `m.for_each { k, v => ... }`, `m.keys_view()` or (with cloned keys and values) `m.entries()` on a `Map`, `s.items_view()` on a `Set`, `s.chars()` on a `str`, and `b.view_of()` on `std.bytes.Bytes`
+error: 1 definition(s) refused

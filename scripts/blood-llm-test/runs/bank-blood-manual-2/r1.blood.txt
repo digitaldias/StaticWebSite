@@ -1,0 +1,95 @@
+```blood
+namespace app
+
+@derive(Copy, Eq, Ord)
+pub struct Account { name: str, balance: i64 }
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let path = if args.len() > 0 { args[0] } else { "input.txt" }
+        let content = match std.sys.Fs.read_text(path) {
+            .Ok(s) => s,
+            .Err(_) => {
+                std.sys.Stdio.write_out("no input")?
+                return 2
+            }
+        }
+        let lines = content.lines()
+        let mut accounts: Map<str, i64> = Map.new()
+        for i in 0..lines.len() {
+            let line = lines[i]
+            if line.trim().is_empty() { continue }
+            let fields = line.split(" ")
+            if fields.len() < 2 {
+                std.sys.Stdio.write_out("bad line $((i + 1).to_str())")?
+                continue
+            }
+            let cmd = fields[0]
+            let mut ok = true
+            if cmd == "deposit" {
+                if fields.len() != 3 { ok = false }
+            } else if cmd == "withdraw" {
+                if fields.len() != 3 { ok = false }
+            } else if cmd == "transfer" {
+                if fields.len() != 4 { ok = false }
+            } else {
+                ok = false
+            }
+            if !ok {
+                std.sys.Stdio.write_out("bad line $((i + 1).to_str())")?
+                continue
+            }
+            let mut amount: i64 = -1
+            match std.num.parse_u64(fields[1]) {
+                .Ok(v) => {
+                    if v > 0 { amount = v.to_i64() }
+                }
+                .Err(_) => {}
+            }
+            if amount <= 0 {
+                std.sys.Stdio.write_out("bad line $((i + 1).to_str())")?
+                continue
+            }
+            if cmd == "deposit" {
+                let name = fields[0]
+                let cur = accounts.lookup(name) ?? 0
+                accounts.insert(name, cur + amount)
+            } else if cmd == "withdraw" {
+                let name = fields[0]
+                let bal = accounts.lookup(name) ?? 0
+                if bal < amount {
+                    std.sys.Stdio.write_out("rejected line $((i + 1).to_str())")?
+                } else {
+                    accounts.insert(name, bal - amount)
+                }
+            } else {
+                let from_name = fields[0]
+                let to_name = fields[1]
+                let from_bal = accounts.lookup(from_name) ?? 0
+                if from_bal < amount {
+                    std.sys.Stdio.write_out("rejected line $((i + 1).to_str())")?
+                } else {
+                    accounts.insert(from_name, from_bal - amount)
+                    let to_bal = accounts.lookup(to_name) ?? 0
+                    accounts.insert(to_name, to_bal + amount)
+                }
+            }
+        }
+        let mut sorted: Vec<Account> = []
+        accounts.for_each { k, v => { sorted.push(Account { name: k, balance: v }) } }
+        sorted.sort_by { a, b => a.name.cmp(b.name) }
+        for acc in sorted {
+            std.sys.Stdio.write_out("$acc.name $acc.balance")?
+        }
+        return 0
+    }
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected old_syntax: `let mut` was removed; write `let` instead (locals are mutable until borrowed) (main.blood) at main.blood:18:13
+  --> main.blood:18:13
+   |
+18 |         let mut accounts: Map<str, i64> = Map.new()

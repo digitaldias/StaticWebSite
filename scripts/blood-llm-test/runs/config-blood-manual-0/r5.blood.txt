@@ -1,0 +1,64 @@
+```blood
+namespace app
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            let args: Vec<str> = std.os.args()
+            let path: str = if args.len() > 0 { args[0] } else { "input.txt" }
+            if !std.sys.Fs.exists(path)? {
+                std.sys.Stdio.write_out(b"no input\n")?
+                return 2
+            }
+            let content: str = std.sys.Fs.read_text(path)?
+            let lines: Vec<str> = content.lines()
+            let map: Map<str, str> = Map.new()
+            for i in 0..lines.len() {
+                let line: str = lines[i]
+                if line.trim().is_empty() {
+                    continue
+                }
+                let trimmed: str = line.trim()
+                if trimmed.starts_with("#") {
+                    continue
+                }
+                let eq: u64 = trimmed.find('=') ?? 0
+                if eq == 0 {
+                    std.sys.Stdio.write_out("error line ${i + 1}\n".view_of())?
+                    return 1
+                }
+                let key: str = trimmed[..eq].trim()
+                if key.is_empty() {
+                    std.sys.Stdio.write_out("error line ${i + 1}\n".view_of())?
+                    return 1
+                }
+                let val: str = trimmed[eq + 1..].trim()
+                map.insert(move key, move val)
+            }
+            if map.len() == 0 {
+                return 0
+            }
+            let pairs: Vec<(str, str)> = []
+            map.for_each { k, v => pairs.push((k.clone(), v.clone())) }
+            pairs.sort_by { a, b => a.0.cmp(b.0) }
+            for i in 0..pairs.len() {
+                std.sys.Stdio.write_out("${pairs[i].0}=${pairs[i].1}\n".view_of())?
+            }
+            return 0
+        } catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("io error")
+                return 1
+            }
+        }
+    }
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected type_mismatch: expected `str`, found `u64` (app.main) at main.blood:24:44 (expr 79)
+  --> main.blood:24:44
+   |
+24 |                 let eq: u64 = trimmed.find('=') ?? 0
+error: 1 definition(s) refused

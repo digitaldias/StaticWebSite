@@ -1,0 +1,58 @@
+```blood
+fn main() {
+    let data = std.sys.Fs.read_text("input.txt")?
+    if data == "" {
+        std.sys.Stdio.write_out("no input")?
+        std.os.exit(2)
+    }
+
+    let lines = std.text.split(data, "\n")
+    if std.text.len(lines) < 3 {
+        std.sys.Stdio.write_out("no input")?
+        std.os.exit(2)
+    }
+
+    let width = std.text.to_int(lines[0])
+    let height = std.text.to_int(lines[1])
+    let max_iter = std.text.to_int(lines[2])
+
+    let palette = ".:-=+*"
+
+    let row = 0
+    while row < height {
+        let cy = -1.2 + 2.4 * row / (height - 1)
+        let line = ""
+        let col = 0
+        while col < width {
+            let cx = -2.0 + 3.0 * col / (width - 1)
+            let x = 0.0
+            let y = 0.0
+            let n = 0
+            while n < max_iter && x * x + y * y <= 4.0 {
+                let new_x = x * x - y * y + cx
+                let new_y = 2.0 * x * y + cy
+                x = new_x
+                y = new_y
+                n = n + 1
+            }
+            if n == max_iter {
+                line = line + "#"
+            } else {
+                line = line + std.text.sub(palette, n % 6, n % 6 + 1)
+            }
+            col = col + 1
+        }
+        std.sys.Stdio.write_out(line + "\n")?
+        row = row + 1
+    }
+
+    std.os.exit(0)
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected unbound_name: std.text.to_int (main.blood) at main.blood:14:17
+  --> main.blood:14:17
+   |
+14 |     let width = std.text.to_int(lines[0])

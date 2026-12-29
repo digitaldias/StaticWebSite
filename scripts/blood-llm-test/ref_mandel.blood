@@ -1,0 +1,33 @@
+namespace app
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    if !std.sys.Fs.exists("input.txt")? {
+        std.sys.Stdio.write_out("no input\n")?
+        return 2
+    }
+    let text = std.sys.Fs.read_text("input.txt")?
+    let lines = text.lines()
+    let w = std.num.parse_u64(lines[0].trim()) ?? 0
+    let h = std.num.parse_u64(lines[1].trim()) ?? 0
+    let m = std.num.parse_u64(lines[2].trim()) ?? 0
+    let chars: Vec<str> = [".", ":", "-", "=", "+", "*"]
+    for row in 0..h {
+        let cy: f64 = -1.2 + 2.4 * row.to_f64() / (h - 1).to_f64()
+        let line: str = ""
+        for col in 0..w {
+            let cx: f64 = -2.0 + 3.0 * col.to_f64() / (w - 1).to_f64()
+            let x: f64 = 0.0
+            let y: f64 = 0.0
+            let n: u64 = 0
+            while n < m && x * x + y * y <= 4.0 {
+                let nx = x * x - y * y + cx
+                y = 2.0 * x * y + cy
+                x = nx
+                n += 1
+            }
+            if n == m { line.push("#") } else { line.push(chars[n % 6]) }
+        }
+        std.sys.Stdio.write_out("$line\n")?
+    }
+    0
+}

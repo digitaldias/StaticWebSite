@@ -1,0 +1,45 @@
+```blood
+func main() {
+    data, ok := std.fs.read_file("input.txt")
+    if !ok {
+        std.io.print("no input\n")
+        std.os.exit(2)
+    }
+
+    lines := std.str.split_lines(data)
+    width := std.str.parse_int(lines[0])
+    height := std.str.parse_int(lines[1])
+    maxIter := std.str.parse_int(lines[2])
+
+    for row := 0; row < height; row++ {
+        cy := -1.2 + 2.4 * std.conv.float64(row) / std.conv.float64(height - 1)
+        line := ""
+        for col := 0; col < width; col++ {
+            cx := -2.0 + 3.0 * std.conv.float64(col) / std.conv.float64(width - 1)
+            x := 0.0
+            y := 0.0
+            n := 0
+            for n < maxIter && x*x + y*y <= 4.0 {
+                nx := x*x - y*y + cx
+                y = 2.0 * x * y + cy
+                x = nx
+                n++
+            }
+            if n == maxIter {
+                line += "#"
+            } else {
+                line += ".:-=+*"[n % 6]
+            }
+        }
+        std.io.println(line)
+    }
+    std.os.exit(0)
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected syntax_error: `func` is `fn`: write `fn name(x: u64) -> u64 { .. }` (main.blood) at main.blood:1:1
+ --> main.blood:1:1
+  |
+1 | func main() {

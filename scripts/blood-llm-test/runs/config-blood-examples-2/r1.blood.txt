@@ -1,0 +1,55 @@
+```blood
+namespace app
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let text: str = try {
+        std.sys.Fs.read_text("input.txt")?
+    } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.write_out("no input\n")?
+            return 2
+        }
+    }
+
+    let m: Map<str, str> = Map.new()
+    let lines: Vec<str> = text.lines()
+    loop (i: u64 = 0) {
+        if i >= lines.len() { break }
+        let line = lines[i].trim()
+        if line.is_empty() || line.starts_with("#") {
+            continue(i + 1)
+        }
+        let pos = line.find("=")
+        if pos is .None {
+            std.sys.Stdio.write_out("error line ${i + 1}\n")?
+            return 1
+        }
+        let eq = pos.unwrap_or(0)
+        let key: view str = line[..eq].trim()
+        let val: view str = line[(eq + 1)..].trim()
+        if key.is_empty() {
+            std.sys.Stdio.write_out("error line ${i + 1}\n")?
+            return 1
+        }
+        m.insert(key.to_owned(), val.to_owned())
+        continue(i + 1)
+    }
+
+    let keys: Vec<str> = m.keys()
+    keys.sort()
+    for k in keys {
+        let v = m.get(k) ?? ""
+        std.sys.Stdio.write_out("$k=$v\n")?
+    }
+    0
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected unhandled_failure: `std.sys.IoError` is not handled here — add `std.sys.IoError` to this function's `fails { ... }` clause (`fails { std.sys.IoError }` where it has none), or handle it with `try { ... } catch { std.sys.IoError { .. } => ... }` (app.main) at main.blood:8:13 (expr 7)
+ --> main.blood:8:13
+  |
+8 |             std.sys.Stdio.write_out("no input\n")?
+  hint: propagate it with `expr?` (adding `fails { std.sys.IoError }` to the signature), or handle it here: `try { expr? } catch { std.sys.IoError { .. } => ... }` (or `expr ?? fallback` for a default). Inside a `test "..." { ... }` block no `fails` row is needed: a `?` there fails the test with that error
+error: 1 definition(s) refused

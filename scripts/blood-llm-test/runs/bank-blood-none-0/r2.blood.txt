@@ -1,0 +1,151 @@
+Looking at the error, Blood doesn't use `package` declarations in source files. The namespace comes from the file path. Let me fix this:
+
+```blood
+import (
+    "std.str"
+    "std.io"
+    "std.fs"
+    "std.os"
+    "std.conv"
+    "std.sort"
+)
+
+type Account struct {
+    name    string
+    balance int
+}
+
+func parse_amount(s string) (int, bool) {
+    if std.str.len(s) == 0 {
+        return 0, false
+    }
+    for _, c := range s {
+        if c < '0' || c > '9' {
+            return 0, false
+        }
+    }
+    n, err := std.conv.parse_int(s)
+    if err != nil || n <= 0 {
+        return 0, false
+    }
+    return n, true
+}
+
+func main() {
+    file, err := std.fs.open("input.txt")
+    if err != nil {
+        std.io.println("no input")
+        std.os.exit(2)
+    }
+    defer file.close()
+
+    accounts := make(map[string]*Account)
+    scanner := std.io.new_scanner(file)
+    line_num := 0
+
+    for scanner.scan() {
+        line_num++
+        line := scanner.text()
+        if std.str.trim(line) == "" {
+            continue
+        }
+        fields := std.str.split(line, " ")
+        if std.str.len(fields) < 1 {
+            continue
+        }
+        cmd := fields[0]
+        switch cmd {
+        case "deposit":
+            if std.str.len(fields) != 3 {
+                std.io.println("bad line", line_num)
+                continue
+            }
+            name := fields[1]
+            amount, ok := parse_amount(fields[2])
+            if !ok {
+                std.io.println("bad line", line_num)
+                continue
+            }
+            acc, exists := accounts[name]
+            if !exists {
+                acc = &Account{name: name}
+                accounts[name] = acc
+            }
+            acc.balance += amount
+        case "withdraw":
+            if std.str.len(fields) != 3 {
+                std.io.println("bad line", line_num)
+                continue
+            }
+            name := fields[1]
+            amount, ok := parse_amount(fields[2])
+            if !ok {
+                std.io.println("bad line", line_num)
+                continue
+            }
+            acc, exists := accounts[name]
+            balance := 0
+            if exists {
+                balance = acc.balance
+            }
+            if amount > balance {
+                std.io.println("rejected line", line_num)
+                continue
+            }
+            if exists {
+                acc.balance -= amount
+            }
+        case "transfer":
+            if std.str.len(fields) != 4 {
+                std.io.println("bad line", line_num)
+                continue
+            }
+            from := fields[1]
+            to := fields[2]
+            amount, ok := parse_amount(fields[3])
+            if !ok {
+                std.io.println("bad line", line_num)
+                continue
+            }
+            from_acc, from_exists := accounts[from]
+            from_balance := 0
+            if from_exists {
+                from_balance = from_acc.balance
+            }
+            if amount > from_balance {
+                std.io.println("rejected line", line_num)
+                continue
+            }
+            if from_exists {
+                from_acc.balance -= amount
+            }
+            to_acc, to_exists := accounts[to]
+            if !to_exists {
+                to_acc = &Account{name: to}
+                accounts[to] = to_acc
+            }
+            to_acc.balance += amount
+        default:
+            std.io.println("bad line", line_num)
+        }
+    }
+
+    var list []*Account
+    for _, acc := range accounts {
+        list = append(list, acc)
+    }
+    std.sort.by(list, func(i, j int) bool {
+        return list[i].name < list[j].name
+    })
+    for _, acc := range list {
+        std.io.println(acc.name, acc.balance)
+    }
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected syntax_error: Blood has no `import`: write a name's full path where you use it (`std.text.trim(s)`), and list other packages under `deps` in `package.blood` (main.blood) at main.blood:1:1
+ --> main.blood:1:1
+  |
+1 | import (

@@ -1,0 +1,42 @@
+```python
+import sys
+import os
+
+def main():
+    if not os.path.exists("input.txt"):
+        print("no input")
+        sys.exit(2)
+
+    with open("input.txt", "r") as f:
+        lines = f.read().splitlines()
+
+    width = int(lines[0].strip())
+    height = int(lines[1].strip())
+    max_iter = int(lines[2].strip())
+
+    palette = ".:-=+*"
+
+    for row in range(height):
+        cy = -1.2 + 2.4 * row / (height - 1)
+        line_chars = []
+        for col in range(width):
+            cx = -2.0 + 3.0 * col / (width - 1)
+            x = 0.0
+            y = 0.0
+            n = 0
+            while n < max_iter and x * x + y * y <= 4.0:
+                x, y = x * x - y * y + cx, 2.0 * x * y + cy
+                n += 1
+            if n == max_iter:
+                line_chars.append('#')
+            else:
+                line_chars.append(palette[n % 6])
+        print(''.join(line_chars))
+
+    sys.exit(0)
+
+if __name__ == "__main__":
+    main()
+```
+
+=== pass

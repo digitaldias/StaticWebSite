@@ -1,0 +1,47 @@
+```blood
+import (
+    "std.fs"
+    "std.io"
+    "std.os"
+    "std.str"
+)
+
+func main() {
+    data, err := fs.ReadFile("input.txt")
+    if err != nil {
+        io.Print("no input\n")
+        os.Exit(2)
+    }
+    lines := str.Split(str.TrimSpace(data), "\n")
+    width := str.Atoi(str.TrimSpace(lines[0]))
+    height := str.Atoi(str.TrimSpace(lines[1]))
+    maxIter := str.Atoi(str.TrimSpace(lines[2]))
+    chars := ".:-=+*"
+    for row := 0; row < height; row++ {
+        cy := -1.2 + 2.4*float64(row)/float64(height-1)
+        for col := 0; col < width; col++ {
+            cx := -2.0 + 3.0*float64(col)/float64(width-1)
+            x := 0.0
+            y := 0.0
+            n := 0
+            for n < maxIter && x*x+y*y <= 4.0 {
+                x, y = x*x-y*y+cx, 2.0*x*y+cy
+                n++
+            }
+            if n == maxIter {
+                io.Print("#")
+            } else {
+                io.Print(chars[n%6])
+            }
+        }
+        io.Print("\n")
+    }
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected syntax_error: Blood has no `import`: write a name's full path where you use it (`std.text.trim(s)`), and list other packages under `deps` in `package.blood` (main.blood) at main.blood:1:1
+ --> main.blood:1:1
+  |
+1 | import (

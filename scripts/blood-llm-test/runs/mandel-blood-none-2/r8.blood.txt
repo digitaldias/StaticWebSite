@@ -1,0 +1,47 @@
+```blood
+fn main() {
+    let data = std.sys.Fs.read_text("input.txt")?;
+    let lines = std.str.split(data, "\n");
+    
+    let width = std.str.parse_int(lines[0]);
+    let height = std.str.parse_int(lines[1]);
+    let max_iter = std.str.parse_int(lines[2]);
+
+    let palette = ".:-=+*";
+    let palette_len = std.str.len(palette);
+
+    for row in 0..height {
+        let line = std.str.new();
+        let cy = -1.2 + 2.4 * row.to_f64() / (height - 1).to_f64();
+        
+        for col in 0..width {
+            let cx = -2.0 + 3.0 * col.to_f64() / (width - 1).to_f64();
+            let x = 0.0;
+            let y = 0.0;
+            let n = 0;
+            
+            while n < max_iter && (x * x + y * y) <= 4.0 {
+                let x_temp = x;
+                x = x * x - y * y + cx;
+                y = 2.0 * x_temp * y + cy;
+                n += 1;
+            }
+            
+            if n == max_iter {
+                line.push('#');
+            } else {
+                line.push(palette[n % palette_len]);
+            }
+        }
+        std.io.println(line);
+    }
+    std.os.exit(0);
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected unbound_name: std.str.split is not bound; did you mean std.text.split? (main.blood) at main.blood:3:17
+ --> main.blood:3:17
+  |
+3 |     let lines = std.str.split(data, "\n");

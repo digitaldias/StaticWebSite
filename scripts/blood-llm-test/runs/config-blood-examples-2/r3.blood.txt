@@ -1,0 +1,62 @@
+```blood
+namespace app
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let text: str = try {
+        std.sys.Fs.read_text("input.txt")?
+    } catch {
+        std.sys.IoError { .. } => {
+            try {
+                std.sys.Stdio.write_out("no input\n")?
+            } catch {
+                std.sys.IoError { .. } => ()
+            }
+            return 2
+        }
+    }
+
+    let m: Map<str, str> = Map.new()
+    let lines: Vec<str> = text.lines()
+    loop (i: u64 = 0) {
+        if i >= lines.len() { break }
+        let line = lines[i].trim()
+        if line.is_empty() || line.starts_with("#") {
+            continue(i + 1)
+        }
+        let pos = line.find("=")
+        if pos is .None {
+            try { std.sys.Stdio.write_out("error line ${i + 1}\n")? } catch { std.sys.IoError { .. } => () }
+            return 1
+        }
+        let eq = pos.unwrap_or(0)
+        let key: view str = line[..eq].trim()
+        let val: view str = line[(eq + 1)..].trim()
+        if key.is_empty() {
+            try { std.sys.Stdio.write_out("error line ${i + 1}\n")? } catch { std.sys.IoError { .. } => () }
+            return 1
+        }
+        m.insert(key.to_owned(), val.to_owned())
+        continue(i + 1)
+    }
+
+    let keys: Vec<str> = m.keys()
+    keys.sort()
+    for k in keys {
+        let v = m.get(k) ?? ""
+        try { std.sys.Stdio.write_out("$k=$v\n")? } catch { std.sys.IoError { .. } => () }
+    }
+    0
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected non_exhaustive_match: this `catch` does not cover every case of `std.Malformed` — handle the remaining cases, or add `_ => ?` to pass them on (app.main) at main.blood:4:21 (expr 1)
+  --> main.blood:4:21
+   |
+ 4 |     let text: str = try {
+ 5 |         std.sys.Fs.read_text("input.txt")?
+   ...
+14 |         }
+15 |     }
+error: 1 definition(s) refused

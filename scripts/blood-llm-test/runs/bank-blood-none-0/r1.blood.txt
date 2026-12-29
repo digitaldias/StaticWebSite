@@ -1,0 +1,151 @@
+```blood
+package app
+
+import (
+    "bufio"
+    "fmt"
+    "os"
+    "sort"
+    "strconv"
+    "strings"
+)
+
+type Account struct {
+    name    string
+    balance int
+}
+
+func main() {
+    file, err := os.Open("input.txt")
+    if err != nil {
+        fmt.Println("no input")
+        os.Exit(2)
+    }
+    defer file.Close()
+
+    accounts := make(map[string]*Account)
+    scanner := bufio.NewScanner(file)
+    lineNum := 0
+
+    for scanner.Scan() {
+        lineNum++
+        line := scanner.Text()
+        if strings.TrimSpace(line) == "" {
+            continue
+        }
+        fields := strings.Split(line, " ")
+        if len(fields) < 1 {
+            continue
+        }
+        cmd := fields[0]
+        switch cmd {
+        case "deposit":
+            if len(fields) != 3 {
+                fmt.Println("bad line", lineNum)
+                continue
+            }
+            name := fields[1]
+            amount, ok := parseAmount(fields[2])
+            if !ok {
+                fmt.Println("bad line", lineNum)
+                continue
+            }
+            acc, exists := accounts[name]
+            if !exists {
+                acc = &Account{name: name}
+                accounts[name] = acc
+            }
+            acc.balance += amount
+        case "withdraw":
+            if len(fields) != 3 {
+                fmt.Println("bad line", lineNum)
+                continue
+            }
+            name := fields[1]
+            amount, ok := parseAmount(fields[2])
+            if !ok {
+                fmt.Println("bad line", lineNum)
+                continue
+            }
+            acc, exists := accounts[name]
+            balance := 0
+            if exists {
+                balance = acc.balance
+            }
+            if amount > balance {
+                fmt.Println("rejected line", lineNum)
+                continue
+            }
+            if exists {
+                acc.balance -= amount
+            }
+        case "transfer":
+            if len(fields) != 4 {
+                fmt.Println("bad line", lineNum)
+                continue
+            }
+            from := fields[1]
+            to := fields[2]
+            amount, ok := parseAmount(fields[3])
+            if !ok {
+                fmt.Println("bad line", lineNum)
+                continue
+            }
+            fromAcc, fromExists := accounts[from]
+            fromBalance := 0
+            if fromExists {
+                fromBalance = fromAcc.balance
+            }
+            if amount > fromBalance {
+                fmt.Println("rejected line", lineNum)
+                continue
+            }
+            if fromExists {
+                fromAcc.balance -= amount
+            }
+            toAcc, toExists := accounts[to]
+            if !toExists {
+                toAcc = &Account{name: to}
+                accounts[to] = toAcc
+            }
+            toAcc.balance += amount
+        default:
+            fmt.Println("bad line", lineNum)
+        }
+    }
+
+    var list []*Account
+    for _, acc := range accounts {
+        list = append(list, acc)
+    }
+    sort.Slice(list, func(i, j int) bool {
+        return list[i].name < list[j].name
+    })
+    for _, acc := range list {
+        fmt.Println(acc.name, acc.balance)
+    }
+}
+
+func parseAmount(s string) (int, bool) {
+    if len(s) == 0 {
+        return 0, false
+    }
+    for _, c := range s {
+        if c < '0' || c > '9' {
+            return 0, false
+        }
+    }
+    n, err := strconv.Atoi(s)
+    if err != nil || n <= 0 {
+        return 0, false
+    }
+    return n, true
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected syntax_error: Blood has no `package`: write a name's full path where you use it (`std.text.trim(s)`), and list other packages under `deps` in `package.blood` (main.blood) at main.blood:1:1
+ --> main.blood:1:1
+  |
+1 | package app

@@ -1,0 +1,57 @@
+```blood
+package app
+
+import (
+	"fmt"
+	"os"
+	"sort"
+	"strings"
+)
+
+func main() {
+	data, err := os.ReadFile("input.txt")
+	if err != nil {
+		fmt.Println("no input")
+		os.Exit(2)
+	}
+
+	lines := strings.Split(string(data), "\n")
+	config := make(map[string]string)
+
+	for i, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+			continue
+		}
+		idx := strings.Index(line, "=")
+		if idx == -1 {
+			fmt.Printf("error line %d\n", i+1)
+			os.Exit(1)
+		}
+		key := strings.TrimSpace(line[:idx])
+		if key == "" {
+			fmt.Printf("error line %d\n", i+1)
+			os.Exit(1)
+		}
+		value := strings.TrimSpace(line[idx+1:])
+		config[key] = value
+	}
+
+	keys := make([]string, 0, len(config))
+	for k := range config {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+
+	for _, k := range keys {
+		fmt.Printf("%s=%s\n", k, config[k])
+	}
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected syntax_error: Blood has no `package`: write a name's full path where you use it (`std.text.trim(s)`), and list other packages under `deps` in `package.blood` (main.blood) at main.blood:1:1
+ --> main.blood:1:1
+  |
+1 | package app

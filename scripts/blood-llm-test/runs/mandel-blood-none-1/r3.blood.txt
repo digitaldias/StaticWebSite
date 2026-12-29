@@ -1,0 +1,49 @@
+```blood
+func main() {
+    data, err := std.fs.ReadFile("input.txt")
+    if err != nil {
+        std.io.Print("no input\n")
+        std.os.Exit(2)
+    }
+    lines := std.str.Split(std.str.TrimSpace(data), "\n")
+    width := std.str.Atoi(std.str.TrimSpace(lines[0]))
+    height := std.str.Atoi(std.str.TrimSpace(lines[1]))
+    maxIter := std.str.Atoi(std.str.TrimSpace(lines[2]))
+    chars := ".:-=+*"
+    for row := 0; row < height; row++ {
+        cy := -1.2 + 2.4 * float64(row) / float64(height - 1)
+        for col := 0; col < width; col++ {
+            cx := -2.0 + 3.0 * float64(col) / float64(width - 1)
+            x := 0.0
+            y := 0.0
+            n := 0
+            for n < maxIter && x*x + y*y <= 4.0 {
+                nx := x*x - y*y + cx
+                ny := 2.0 * x * y + cy
+                x = nx
+                y = ny
+                n = n + 1
+            }
+            if n == maxIter {
+                std.io.Print("#")
+            } else {
+                idx := n % 6
+                if idx == 0 { std.io.Print(".") }
+                if idx == 1 { std.io.Print(":") }
+                if idx == 2 { std.io.Print("-") }
+                if idx == 3 { std.io.Print("=") }
+                if idx == 4 { std.io.Print("+") }
+                if idx == 5 { std.io.Print("*") }
+            }
+        }
+        std.io.Print("\n")
+    }
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected syntax_error: `func` is `fn`: write `fn name(x: u64) -> u64 { .. }` (main.blood) at main.blood:1:1
+ --> main.blood:1:1
+  |
+1 | func main() {

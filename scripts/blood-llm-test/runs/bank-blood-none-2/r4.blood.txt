@@ -1,0 +1,107 @@
+```blood
+func main() {
+	file, err := os.Open("input.txt")
+	if err != nil {
+		fmt.Println("no input")
+		os.Exit(2)
+	}
+	defer file.Close()
+
+	accounts := make(map[string]int)
+	scanner := bufio.NewScanner(file)
+	lineNum := 0
+
+	for scanner.Scan() {
+		lineNum++
+		line := scanner.Text()
+		if strings.TrimSpace(line) == "" {
+			continue
+		}
+		fields := strings.Split(line, " ")
+		if len(fields) == 0 {
+			fmt.Printf("bad line %d\n", lineNum)
+			continue
+		}
+		cmd := fields[0]
+		switch cmd {
+		case "deposit":
+			if len(fields) != 3 {
+				fmt.Printf("bad line %d\n", lineNum)
+				continue
+			}
+			amount, ok := parseAmount(fields[2])
+			if !ok {
+				fmt.Printf("bad line %d\n", lineNum)
+				continue
+			}
+			accounts[fields[1]] += amount
+		case "withdraw":
+			if len(fields) != 3 {
+				fmt.Printf("bad line %d\n", lineNum)
+				continue
+			}
+			amount, ok := parseAmount(fields[2])
+			if !ok {
+				fmt.Printf("bad line %d\n", lineNum)
+				continue
+			}
+			if accounts[fields[1]] < amount {
+				fmt.Printf("rejected line %d\n", lineNum)
+				continue
+			}
+			accounts[fields[1]] -= amount
+		case "transfer":
+			if len(fields) != 4 {
+				fmt.Printf("bad line %d\n", lineNum)
+				continue
+			}
+			amount, ok := parseAmount(fields[3])
+			if !ok {
+				fmt.Printf("bad line %d\n", lineNum)
+				continue
+			}
+			if accounts[fields[1]] < amount {
+				fmt.Printf("rejected line %d\n", lineNum)
+				continue
+			}
+			accounts[fields[1]] -= amount
+			accounts[fields[2]] += amount
+		default:
+			fmt.Printf("bad line %d\n", lineNum)
+		}
+	}
+
+	names := make([]string, 0, len(accounts))
+	for name := range accounts {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+
+	for _, name := range names {
+		fmt.Printf("%s %d\n", name, accounts[name])
+	}
+}
+
+func parseAmount(s string) (int, bool) {
+	if len(s) == 0 {
+		return 0, false
+	}
+	for _, c := range s {
+		if c < '0' || c > '9' {
+			return 0, false
+		}
+	}
+	amount, err := strconv.Atoi(s)
+	if err != nil || amount <= 0 {
+		return 0, false
+	}
+	return amount, true
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected syntax_error: `func` is `fn`: write `fn name(x: u64) -> u64 { .. }` (main.blood) at main.blood:1:1
+ --> main.blood:1:1
+  |
+1 | func main() {

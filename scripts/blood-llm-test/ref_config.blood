@@ -1,0 +1,29 @@
+namespace app
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.NotFound } {
+    if !std.sys.Fs.exists("input.txt")? {
+        std.sys.Stdio.write_out("no input\n")?
+        return 2
+    }
+    let text = std.sys.Fs.read_text("input.txt")?
+    let lines = text.lines()
+    let m: Map<str, str> = Map.new()
+    for i in 0..lines.len() {
+        let t = lines[i].trim()
+        if t.is_empty() || t.starts_with("#") { continue }
+        if !t.contains("=") || t.starts_with("=") {
+            std.sys.Stdio.write_out("error line ${i + 1}\n")?
+            return 1
+        }
+        let kv = t.split_once("=")?
+        m.insert(kv.before.trim().clone(), kv.after.trim().clone())
+    }
+    let keys: Vec<str> = []
+    m.for_each { k, _v => keys.push(k.clone()) }
+    keys.sort()
+    for i in 0..keys.len() {
+        let v = m.lookup(keys[i]) ?? ""
+        std.sys.Stdio.write_out("${keys[i]}=$v\n")?
+    }
+    0
+}

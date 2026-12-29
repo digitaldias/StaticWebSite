@@ -1,0 +1,57 @@
+```blood
+namespace app
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let text: str = try {
+        std.sys.Fs.read_text("input.txt")?
+    } catch {
+        std.sys.IoError { .. } => {
+            try { std.sys.Stdio.write_out("no input\n")? } catch { std.sys.IoError { .. } => () }
+            return 2
+        }
+        std.Malformed { .. } => {
+            try { std.sys.Stdio.write_out("no input\n")? } catch { std.sys.IoError { .. } => () }
+            return 2
+        }
+    }
+    let lines = text.lines()
+    let width: u64 = try { std.num.parse_u64(lines[0].trim())? } catch { std.Overflow {} => 0, std.Malformed { .. } => 0 }
+    let height: u64 = try { std.num.parse_u64(lines[1].trim())? } catch { std.Overflow {} => 0, std.Malformed { .. } => 0 }
+    let max_iter: u64 = try { std.num.parse_u64(lines[2].trim())? } catch { std.Overflow {} => 0, std.Malformed { .. } => 0 }
+    let w = (width - 1).to_f64()
+    let h = (height - 1).to_f64()
+    let palette = ".:-=+*"
+    let out = ""
+    for row in 0..height {
+        let cy = -1.2 + 2.4 * row.to_f64() / h
+        for col in 0..width {
+            let cx = -2.0 + 3.0 * col.to_f64() / w
+            let (x, y, n) = loop (x: f64 = 0.0, y: f64 = 0.0, n: u64 = 0) {
+                if n >= max_iter || x * x + y * y > 4.0 {
+                    break (x, y, n)
+                }
+                continue(x * x - y * y + cx, 2.0 * x * y + cy, n + 1)
+            }
+            if n == max_iter {
+                out.push("#")
+            } else {
+                let idx = n % 6
+                let ch = std.text.Char(idx.to_u32())
+                out.push("$ch")
+            }
+        }
+        out.push("\n")
+    }
+    try { std.sys.Stdio.write_out(out)? } catch { std.sys.IoError { .. } => () }
+    0
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected trait_impl: no impl of `std.Show` for `std.text.Char` (app.main) at main.blood:39:27 (expr 163)
+  --> main.blood:39:27
+   |
+39 |                 out.push("$ch")
+  hint: neither `std.Show` nor `std.text.Char` belongs to this package: wrap it in a local `struct` and write `impl std.Show` for that struct, or add the `impl` in the trait's or type's package
+error: 1 definition(s) refused

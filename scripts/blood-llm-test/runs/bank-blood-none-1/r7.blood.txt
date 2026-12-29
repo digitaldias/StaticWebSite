@@ -1,0 +1,104 @@
+```blood
+fn main() {
+    let data = os.ReadFile("input.txt");
+    if data == nil {
+        std.io.println("no input");
+        os.Exit(2);
+    }
+
+    let balances = map[string]int{};
+    let lines = std.text.split(string(data), "\n");
+
+    for i := 0; i < len(lines); i++ {
+        let line = std.text.trim(lines[i]);
+        if line == "" {
+            continue;
+        }
+        let lineNum = i + 1;
+        let parts = std.text.split(line, " ");
+
+        switch parts[0] {
+        case "deposit":
+            if len(parts) != 3 {
+                std.io.println("bad line", lineNum);
+                continue;
+            }
+            let amt = parseAmount(parts[2]);
+            if !amt.1 {
+                std.io.println("bad line", lineNum);
+                continue;
+            }
+            balances[parts[1]] += amt.0;
+
+        case "withdraw":
+            if len(parts) != 3 {
+                std.io.println("bad line", lineNum);
+                continue;
+            }
+            let amt = parseAmount(parts[2]);
+            if !amt.1 {
+                std.io.println("bad line", lineNum);
+                continue;
+            }
+            if balances[parts[1]] < amt.0 {
+                std.io.println("rejected line", lineNum);
+                continue;
+            }
+            balances[parts[1]] -= amt.0;
+
+        case "transfer":
+            if len(parts) != 4 {
+                std.io.println("bad line", lineNum);
+                continue;
+            }
+            let amt = parseAmount(parts[3]);
+            if !amt.1 {
+                std.io.println("bad line", lineNum);
+                continue;
+            }
+            if balances[parts[1]] < amt.0 {
+                std.io.println("rejected line", lineNum);
+                continue;
+            }
+            balances[parts[1]] -= amt.0;
+            balances[parts[2]] += amt.0;
+
+        default:
+            std.io.println("bad line", lineNum);
+        }
+    }
+
+    let names = make([]string, 0, len(balances));
+    for name := range balances {
+        names = append(names, name);
+    }
+    std.sort.Strings(names);
+
+    for _, name := range names {
+        std.io.println(name, balances[name]);
+    }
+}
+
+fn parseAmount(s: string) -> (int, bool) {
+    if len(s) == 0 {
+        return (0, false);
+    }
+    for i := 0; i < len(s); i++ {
+        if s[i] < '0' || s[i] > '9' {
+            return (0, false);
+        }
+    }
+    let n = std.nums.Atoi(s);
+    if n <= 0 {
+        return (0, false);
+    }
+    return (n, true);
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected syntax_error: expected a newline or ';' (main.blood) at main.blood:8:31
+ --> main.blood:8:31
+  |
+8 |     let balances = map[string]int{};

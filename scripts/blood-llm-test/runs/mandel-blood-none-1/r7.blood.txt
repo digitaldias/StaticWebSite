@@ -1,0 +1,52 @@
+```blood
+fn main() {
+    let exists = std.fs.Exists("input.txt")
+    if exists == false {
+        std.io.Print("no input\n")
+        std.os.Exit(2)
+    }
+    let data = std.fs.ReadFile("input.txt")
+    let lines = std.str.Split(std.str.TrimSpace(data), "\n")
+    let width = std.str.Atoi(std.str.TrimSpace(lines[0]))
+    let height = std.str.Atoi(std.str.TrimSpace(lines[1]))
+    let maxIter = std.str.Atoi(std.str.TrimSpace(lines[2]))
+    let chars = ".:-=+*"
+    let row = 0
+    for row in 0..height {
+        let cy = -1.2 + 2.4 * float64(row) / float64(height - 1)
+        let col = 0
+        for col in 0..width {
+            let cx = -2.0 + 3.0 * float64(col) / float64(width - 1)
+            let x = 0.0
+            let y = 0.0
+            let n = 0
+            for n < maxIter && x*x + y*y <= 4.0 {
+                let nx = x*x - y*y + cx
+                let ny = 2.0 * x * y + cy
+                x = nx
+                y = ny
+                n = n + 1
+            }
+            if n == maxIter {
+                std.io.Print("#")
+            } else {
+                let idx = n % 6
+                if idx == 0 { std.io.Print(".") }
+                if idx == 1 { std.io.Print(":") }
+                if idx == 2 { std.io.Print("-") }
+                if idx == 3 { std.io.Print("=") }
+                if idx == 4 { std.io.Print("+") }
+                if idx == 5 { std.io.Print("*") }
+            }
+        }
+        std.io.Print("\n")
+    }
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected syntax_error: expected `in`, found `<` (main.blood) at main.blood:22:19
+  --> main.blood:22:19
+   |
+22 |             for n < maxIter && x*x + y*y <= 4.0 {

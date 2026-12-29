@@ -1,0 +1,61 @@
+```blood
+namespace app
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let exists = std.sys.Fs.exists("input.txt")
+        if !exists {
+            std.sys.Stdio.write_out("no input\n")?
+            return 2
+        }
+        let text = std.sys.Fs.read_text("input.txt")?
+        let lines = text.lines()
+        let m: Map<str, str> = Map.new()
+        for i in 0..lines.len() {
+            let raw = lines[i]
+            let trimmed = raw.trim()
+            if trimmed.len() == 0 {
+                continue
+            }
+            let first = trimmed.byte(0)
+            if first == '#' {
+                continue
+            }
+            let line_num = i + 1
+            let eq = trimmed.find('=')
+            if eq.is_none() {
+                let out: str = "error line " + std.num.to_str(line_num) + "\n"
+                std.sys.Stdio.write_out(out)?
+                return 1
+            }
+            let .Some(pos) = eq else { return 1 }
+            let key = trimmed[0..pos].trim()
+            if key.len() == 0 {
+                let out: str = "error line " + std.num.to_str(line_num) + "\n"
+                std.sys.Stdio.write_out(out)?
+                return 1
+            }
+            let val = trimmed[pos + 1..].trim()
+            m.insert(key, val)
+        }
+        if m.len() == 0 {
+            return 0
+        }
+        let keys: Vec<str> = m.keys_view()
+        keys.sort()
+        for k in keys {
+            let .Some(v) = m.lookup(k) else { continue }
+            let out: str = k + "=" + v + "\n"
+            std.sys.Stdio.write_out(out)?
+        }
+        return 0
+    }
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected unbound_name: std.num.to_str is not bound; did you mean std.bytes.to_str or std.Vec.to_str or std.bigint.BigInt.to_str? (main.blood) at main.blood:26:48
+  --> main.blood:26:48
+   |
+26 |                 let out: str = "error line " + std.num.to_str(line_num) + "\n"

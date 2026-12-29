@@ -1,0 +1,62 @@
+```blood
+namespace app
+
+pub fn mandelbrot(width: u64, height: u64, max_iter: u64) -> str {
+    let out = ""
+    let palette = ".:-=+*"
+    for row in 0..height {
+        for col in 0..width {
+            let cx = -2.0 + 3.0 * col.to_f64() / (width - 1).to_f64()
+            let cy = -1.2 + 2.4 * row.to_f64() / (height - 1).to_f64()
+            let x: f64 = 0.0
+            let y: f64 = 0.0
+            let n = 0
+            loop {
+                if n >= max_iter { break }
+                if x * x + y * y > 4.0 { break }
+                let nx: f64 = x * x - y * y + cx
+                let ny: f64 = 2.0 * x * y + cy
+                x = nx
+                y = ny
+                n += 1
+            }
+            if n == max_iter {
+                out.push('#')
+            } else {
+                out.push_byte(palette.byte((n % 6).to_u64()))
+            }
+        }
+        out.push('\n')
+    }
+    out
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let text = try {
+        std.sys.Fs.read_text("input.txt")?
+    } catch {
+        std.sys.IoError { .. } => {
+            try { std.sys.Stdio.write_out("no input\n")? } catch { _ => () }
+            return 2
+        },
+        std.Malformed { .. } => {
+            try { std.sys.Stdio.write_out("no input\n")? } catch { _ => () }
+            return 2
+        },
+    }
+    let lines = text.lines()
+    let width = std.num.parse_u64(lines[0].trim()) ?? 0
+    let height = std.num.parse_u64(lines[1].trim()) ?? 0
+    let max_iter = std.num.parse_u64(lines[2].trim()) ?? 0
+    try { std.sys.Stdio.write_out(mandelbrot(width, height, max_iter))? } catch { _ => () }
+    0
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected type_mismatch: expected `str`, found `u64` (app.mandelbrot) at main.blood:23:26 (expr 101)
+  --> main.blood:23:26
+   |
+23 |                 out.push('#')
+error: 1 definition(s) refused

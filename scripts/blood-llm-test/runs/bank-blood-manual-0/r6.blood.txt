@@ -1,0 +1,123 @@
+```blood
+namespace app
+
+@derive(Copy, Eq, Ord)
+pub enum Cmd {
+    Deposit
+    Withdraw
+    Transfer
+}
+
+pub fn parse_cmd(s: str) -> Option<Cmd> {
+    if s == "deposit" { return .Some(.Deposit) }
+    if s == "withdraw" { return .Some(.Withdraw) }
+    if s == "transfer" { return .Some(.Transfer) }
+    .None
+}
+
+pub fn parse_amount(s: str) -> Option<u64> {
+    if s.len() == 0 { return .None }
+    let n: u64 = 0
+    for i in 0..s.len() {
+        let c: u8 = s.byte(i)
+        if c < '0' || c > '9' { return .None }
+        n = n * 10 + (c - '0').to_u64()
+    }
+    if n == 0 { return .None }
+    .Some(n)
+}
+
+pub fn main() -> u8 fails { std.sys.IoError } {
+    let accounts: Map<str, u64> = Map.new()
+    let found: bool = false
+    provide { std.sys.Host } {
+        let exists: bool = std.sys.Fs.exists("input.txt") ?? false
+        if !exists {
+            std.sys.Stdio.write_out("no input\n")?
+            return 2
+        }
+        found = true
+        let content: str = std.sys.Fs.read_text("input.txt")?
+        let lines: Vec<str> = content.split("\n")
+        for i in 0..lines.len() {
+            let line: str = lines[i]
+            if line.trim().len() == 0 { continue }
+            let fields: Vec<str> = line.split(" ")
+            let cmd: Option<Cmd> = parse_cmd(fields[0])
+            if cmd.is_none() {
+                std.sys.Stdio.write_out("bad line $(i + 1)\n")?
+                continue
+            }
+            let c: Cmd = cmd.unwrap()
+            if c is .Deposit {
+                if fields.len() != 3 {
+                    std.sys.Stdio.write_out("bad line $(i + 1)\n")?
+                    continue
+                }
+                let amt: Option<u64> = parse_amount(fields[2])
+                if amt.is_none() {
+                    std.sys.Stdio.write_out("bad line $(i + 1)\n")?
+                    continue
+                }
+                let bal: u64 = accounts.lookup(fields[1]) ?? 0
+                accounts.insert(fields[1].clone(), bal + amt.unwrap())
+            } else if c is .Withdraw {
+                if fields.len() != 3 {
+                    std.sys.Stdio.write_out("bad line $(i + 1)\n")?
+                    continue
+                }
+                let amt: Option<u64> = parse_amount(fields[2])
+                if amt.is_none() {
+                    std.sys.Stdio.write_out("bad line $(i + 1)\n")?
+                    continue
+                }
+                let bal: u64 = accounts.lookup(fields[1]) ?? 0
+                if amt.unwrap() > bal {
+                    std.sys.Stdio.write_out("rejected line $(i + 1)\n")?
+                    continue
+                }
+                accounts.insert(fields[1].clone(), bal - amt.unwrap())
+            } else {
+                if fields.len() != 4 {
+                    std.sys.Stdio.write_out("bad line $(i + 1)\n")?
+                    continue
+                }
+                let amt: Option<u64> = parse_amount(fields[3])
+                if amt.is_none() {
+                    std.sys.Stdio.write_out("bad line $(i + 1)\n")?
+                    continue
+                }
+                let from_bal: u64 = accounts.lookup(fields[1]) ?? 0
+                if amt.unwrap() > from_bal {
+                    std.sys.Stdio.write_out("rejected line $(i + 1)\n")?
+                    continue
+                }
+                accounts.insert(fields[1].clone(), from_bal - amt.unwrap())
+                let to_bal: u64 = accounts.lookup(fields[2]) ?? 0
+                accounts.insert(fields[2].clone(), to_bal + amt.unwrap())
+            }
+        }
+    }
+    if !found {
+        std.sys.Stdio.write_out("no input\n")?
+        return 2
+    }
+    let names: Vec<str> = []
+    accounts.for_each { k, v => names.push(k.clone()) }
+    names.sort()
+    for name in names {
+        let bal: u64 = accounts.get(name)?
+        std.sys.Stdio.write_out("$name $bal\n")?
+    }
+    return 0
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected unhandled_failure: `std.Malformed` is not handled here — add `std.Malformed` to this function's `fails { ... }` clause (`fails { std.Malformed }` where it has none), or handle it with `try { ... } catch { std.Malformed { .. } => ... }` (app.main) at main.blood:39:28 (expr 29)
+  --> main.blood:39:28
+   |
+39 |         let content: str = std.sys.Fs.read_text("input.txt")?
+  hint: propagate it with `expr?` (adding `fails { std.Malformed }` to the signature), or handle it here: `try { expr? } catch { std.Malformed { .. } => ... }` (or `expr ?? fallback` for a default). Inside a `test "..." { ... }` block no `fails` row is needed: a `?` there fails the test with that error
+error: 1 definition(s) refused

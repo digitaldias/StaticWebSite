@@ -1,0 +1,131 @@
+```blood
+namespace app
+
+@derive(Copy)
+pub struct ErrLine {
+    line: u64
+}
+
+pub fn parse_amount(s: str) -> u64 fails { ErrLine, std.Overflow } {
+    if s.is_empty() { fail ErrLine { line: 0 } }
+    for i in 0..s.len() {
+        if s.byte(i) < '0' || s.byte(i) > '9' { fail ErrLine { line: 0 } }
+    }
+    let n = try { std.num.parse_u64(s)? } catch { std.Overflow {} => fail std.Overflow {} }
+    if n == 0 { fail ErrLine { line: 0 } }
+    n
+}
+
+pub fn process(text: str) -> Map<str, u64> {
+    let accts: Map<str, u64> = Map.new()
+    let lines = text.lines()
+    for idx in 0..lines.len() {
+        let line = lines[idx].trim()
+        let line_num = idx + 1
+        if line.is_empty() { continue }
+        let fields = line.split(" ")
+        if fields.len() < 2 {
+            let msg = "bad line $line_num"
+            std.sys.Stdio.write_out(msg) ?? ()
+            continue
+        }
+        let cmd = fields[0]
+        if cmd == "deposit" {
+            if fields.len() != 3 {
+                let msg = "bad line $line_num"
+                std.sys.Stdio.write_out(msg) ?? ()
+                continue
+            }
+            let amt: Option<u64> = try { .Some(parse_amount(fields[2])?) } catch { ErrLine { .. } => .None, std.Overflow {} => .None }
+            if amt is .None {
+                let msg = "bad line $line_num"
+                std.sys.Stdio.write_out(msg) ?? ()
+                continue
+            }
+            let bal = accts.lookup(fields[1]) ?? 0
+            accts.insert(fields[1].clone(), bal + amt.unwrap_or(0))
+        } else if cmd == "withdraw" {
+            if fields.len() != 3 {
+                let msg = "bad line $line_num"
+                std.sys.Stdio.write_out(msg) ?? ()
+                continue
+            }
+            let amt: Option<u64> = try { .Some(parse_amount(fields[2])?) } catch { ErrLine { .. } => .None, std.Overflow {} => .None }
+            if amt is .None {
+                let msg = "bad line $line_num"
+                std.sys.Stdio.write_out(msg) ?? ()
+                continue
+            }
+            let bal = accts.lookup(fields[1]) ?? 0
+            if bal < amt.unwrap_or(0) {
+                let msg = "rejected line $line_num"
+                std.sys.Stdio.write_out(msg) ?? ()
+                continue
+            }
+            accts.insert(fields[1].clone(), bal - amt.unwrap_or(0))
+        } else if cmd == "transfer" {
+            if fields.len() != 4 {
+                let msg = "bad line $line_num"
+                std.sys.Stdio.write_out(msg) ?? ()
+                continue
+            }
+            let amt: Option<u64> = try { .Some(parse_amount(fields[3])?) } catch { ErrLine { .. } => .None, std.Overflow {} => .None }
+            if amt is .None {
+                let msg = "bad line $line_num"
+                std.sys.Stdio.write_out(msg) ?? ()
+                continue
+            }
+            let from_bal = accts.lookup(fields[1]) ?? 0
+            if from_bal < amt.unwrap_or(0) {
+                let msg = "rejected line $line_num"
+                std.sys.Stdio.write_out(msg) ?? ()
+                continue
+            }
+            accts.insert(fields[1].clone(), from_bal - amt.unwrap_or(0))
+            let to_bal = accts.lookup(fields[2]) ?? 0
+            accts.insert(fields[2].clone(), to_bal + amt.unwrap_or(0))
+        } else {
+            let msg = "bad line $line_num"
+            std.sys.Stdio.write_out(msg) ?? ()
+        }
+    }
+    accts
+}
+
+pub fn sorted_names(m: Map<str, u64>) -> Vec<str> {
+    let names: Vec<str> = []
+    m.for_each { k, _ => names.push(k.clone()) }
+    names.sort()
+    names
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let text: str = try {
+        std.sys.Fs.read_text("input.txt")?
+    } catch {
+        std.sys.IoError { .. } => "no input"
+        std.Malformed { .. } => ""
+    }
+    if text == "no input" {
+        std.sys.Stdio.write_out("no input") ?? ()
+        return 2
+    }
+    let accts = process(text)
+    let names = sorted_names(accts)
+    for name in names {
+        let bal = accts.lookup(name) ?? 0
+        let msg = "$name $bal"
+        std.sys.Stdio.write_out(msg) ?? ()
+    }
+    0
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected service_wiring: this call needs `std.sys.Stdio`, which the enclosing definition does not hold — write `needs { std.sys.Stdio }` on it, or provide it at the root (app.process) at main.blood:28:13 (expr 45)
+  --> main.blood:28:13
+   |
+28 |             std.sys.Stdio.write_out(msg) ?? ()
+  hint: add `needs { std.sys.Stdio }` after the return type (`fn f(...) -> R needs { std.sys.Stdio }`), or at `main` or `test` provide a layer (`provide { MyLayer } { ... }`) or an `extern service` directly
+error: 1 definition(s) refused

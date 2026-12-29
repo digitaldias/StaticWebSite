@@ -1,0 +1,49 @@
+```blood
+namespace app
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let exists = std.sys.Fs.exists("input.txt")
+        if !exists {
+            std.sys.Stdio.write_out("no input\n")?
+            return 2
+        }
+        let text = std.sys.Fs.read_text("input.txt")?
+        let lines = text.lines()
+        let width = std.num.parse_u64(lines[0])
+        let height = std.num.parse_u64(lines[1])
+        let max_iter = std.num.parse_u64(lines[2])
+        let out: str = ""
+        for row in 0..height {
+            let cy: f64 = -1.2 + 2.4 * row.to_f64() / (height - 1).to_f64()
+            for col in 0..width {
+                let cx: f64 = -2.0 + 3.0 * col.to_f64() / (width - 1).to_f64()
+                let x: f64 = 0.0
+                let y: f64 = 0.0
+                let n: u64 = 0
+                loop (x: f64, y: f64, n: u64) {
+                    if n >= max_iter || x * x + y * y > 4.0 {
+                        break
+                    }
+                    continue(x * x - y * y + cx, 2.0 * x * y + cy, n + 1)
+                }
+                if n == max_iter {
+                    out.push('#')
+                } else {
+                    out.push(".:-=+*"[(n % 6).to_u64()])
+                }
+            }
+            out.push('\n')
+        }
+        std.sys.Stdio.write_out(out)?
+        return 0
+    }
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected syntax_error: expected `=`, found `,` (main.blood) at main.blood:23:29
+  --> main.blood:23:29
+   |
+23 |                 loop (x: f64, y: f64, n: u64) {

@@ -1,0 +1,111 @@
+```blood
+namespace app
+
+@derive(Copy)
+priv struct ErrLine { n: u64 }
+
+@derive(Copy)
+priv struct ErrRejected { n: u64 }
+
+priv fn parse_amount(s: str) -> u64 fails { ErrLine } {
+    if s.len() == 0 { fail ErrLine { n: 0 } }
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if c < '0' || c > '9' { fail ErrLine { n: 0 } }
+    }
+    let result = try { std.num.parse_u64(s)? } catch { _ => fail ErrLine { n: 0 } }
+    if result == 0 { fail ErrLine { n: 0 } }
+    result
+}
+
+priv fn process(lines: Vec<str>) fails { ErrLine, ErrRejected } {
+    let accounts: Map<str, u64> = Map.new()
+    for i in 0..lines.len() {
+        let ln = i + 1
+        let line = lines[i].trim()
+        if line.len() == 0 { continue }
+        let parts = line.split(" ")
+        let cmd = parts[0]
+        if cmd == "deposit" {
+            if parts.len() != 3 { fail ErrLine { n: ln } }
+            let name = parts[1]
+            let amount = try { parse_amount(parts[2]) } catch { ErrLine { .. } => fail ErrLine { n: ln } }
+            let bal = accounts.lookup(name) ?? 0
+            accounts.insert(name, bal + amount)
+        } else if cmd == "withdraw" {
+            if parts.len() != 3 { fail ErrLine { n: ln } }
+            let name = parts[1]
+            let amount = try { parse_amount(parts[2]) } catch { ErrLine { .. } => fail ErrLine { n: ln } }
+            let bal = accounts.lookup(name) ?? 0
+            if bal < amount { fail ErrRejected { n: ln } }
+            accounts.insert(name, bal - amount)
+        } else if cmd == "transfer" {
+            if parts.len() != 4 { fail ErrLine { n: ln } }
+            let from = parts[1]
+            let to = parts[2]
+            let amount = try { parse_amount(parts[3]) } catch { ErrLine { .. } => fail ErrLine { n: ln } }
+            let bal = accounts.lookup(from) ?? 0
+            if bal < amount { fail ErrRejected { n: ln } }
+            accounts.insert(from, bal - amount)
+            let dest = accounts.lookup(to) ?? 0
+            accounts.insert(to, dest + amount)
+        } else {
+            fail ErrLine { n: ln }
+        }
+    }
+    accounts
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let content = try {
+        std.sys.Fs.read_text("input.txt")?
+    } catch {
+        std.sys.IoError { .. } => {
+            try { std.sys.Stdio.write_out("no input\n")? } catch { std.sys.IoError { .. } => () }
+            return 2
+        },
+        std.Malformed { .. } => {
+            try { std.sys.Stdio.write_out("no input\n")? } catch { std.sys.IoError { .. } => () }
+            return 2
+        },
+    }
+    let lines = content.lines()
+    let accts = try {
+        process(lines)?
+    } catch {
+        ErrLine { n } => {
+            let msg = ""
+            msg.push_u64(n)
+            try { std.sys.Stdio.write_out("bad line $msg\n")? } catch { std.sys.IoError { .. } => () }
+            return 0
+        },
+        ErrRejected { n } => {
+            let msg = ""
+            msg.push_u64(n)
+            try { std.sys.Stdio.write_out("rejected line $msg\n")? } catch { std.sys.IoError { .. } => () }
+            return 0
+        },
+    }
+    let names: Vec<str> = []
+    let kv = accts.keys_view()
+    for i in 0..kv.len() {
+        names.push(kv[i])
+    }
+    names.sort()
+    for name in names {
+        let bal = accts.lookup(name) ?? 0
+        let line = "$name "
+        line.push_u64(bal)
+        try { std.sys.Stdio.write_out(line)? } catch { std.sys.IoError { .. } => () }
+    }
+    0
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected dot_call: keys_view (app.main) at main.blood:89:14 (expr 81)
+  --> main.blood:89:14
+   |
+89 |     let kv = accts.keys_view()
+error: 1 definition(s) refused

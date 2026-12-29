@@ -1,0 +1,56 @@
+```blood
+namespace app
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let text = try {
+        std.sys.Fs.read_text("input.txt")?
+    } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.write_out("no input\n")?
+            return 2
+        },
+        std.Malformed { .. } => {
+            std.sys.Stdio.write_out("no input\n")?
+            return 2
+        },
+    }
+    let lines = text.lines()
+    let width = std.num.parse_u64(lines[0].trim()) ?? 0
+    let height = std.num.parse_u64(lines[1].trim()) ?? 0
+    let max_iter = std.num.parse_u64(lines[2].trim()) ?? 0
+    let out = std.bytes.Bytes.with_capacity(64)
+    let denom_w = (width - 1).to_f64()
+    let denom_h = (height - 1).to_f64()
+    for row in 0..height {
+        for col in 0..width {
+            let cx = -2.0 + 3.0 * col.to_f64() / denom_w
+            let cy = -1.2 + 2.4 * row.to_f64() / denom_h
+            let x = 0.0
+            let y = 0.0
+            let mut n = 0
+            while n < max_iter && x * x + y * y <= 4.0 {
+                let nx = x * x - y * y + cx
+                y = 2.0 * x * y + cy
+                x = nx
+                n += 1
+            }
+            if n == max_iter {
+                out.push_byte('#')
+            } else {
+                let palette: [u8; 6] = b".:-=+*"
+                out.push_byte(palette[(n % 6).to_u64()])
+            }
+        }
+        out.push_byte('\n')
+    }
+    std.sys.Stdio.write_out(out.view_of())?
+    0
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected old_syntax: `let mut` was removed; write `let` instead (locals are mutable until borrowed) (main.blood) at main.blood:29:17
+  --> main.blood:29:17
+   |
+29 |             let mut n = 0

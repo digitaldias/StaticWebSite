@@ -1,0 +1,52 @@
+```blood
+fn main() {
+    let exists = std.fs.Exists("input.txt")
+    if exists == false {
+        std.io.Print("no input\n")
+        std.os.Exit(2)
+    }
+    let data = std.fs.ReadFile("input.txt")
+    let lines = std.str.Split(std.str.TrimSpace(data), "\n")
+    let width = std.str.Atoi(std.str.TrimSpace(lines[0]))
+    let height = std.str.Atoi(std.str.TrimSpace(lines[1]))
+    let maxIter = std.str.Atoi(std.str.TrimSpace(lines[2]))
+    let row = 0
+    for row in 0..height {
+        let cy = -1.2 + 2.4 * float64(row) / float64(height - 1)
+        let col = 0
+        for col in 0..width {
+            let cx = -2.0 + 3.0 * float64(col) / float64(width - 1)
+            let x = 0.0
+            let y = 0.0
+            let n = 0
+            while n < maxIter && x*x + y*y <= 4.0 {
+                let nx = x*x - y*y + cx
+                let ny = 2.0 * x * y + cy
+                x = nx
+                y = ny
+                n = n + 1
+            }
+            if n == maxIter {
+                std.io.Print("#")
+            } else {
+                let idx = n % 6
+                if idx == 0 { std.io.Print(".") }
+                if idx == 1 { std.io.Print(":") }
+                if idx == 2 { std.io.Print("-") }
+                if idx == 3 { std.io.Print("=") }
+                if idx == 4 { std.io.Print("+") }
+                if idx == 5 { std.io.Print("*") }
+            }
+        }
+        std.io.Print("\n")
+    }
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected unbound_name: std.fs.Exists (main.blood) at main.blood:2:18
+ --> main.blood:2:18
+  |
+2 |     let exists = std.fs.Exists("input.txt")
+  hint: read a file with `std.sys.Fs.read_text(p)?` and write one with `std.sys.write_text(p, text)?`; there are also `std.sys.Fs.list(dir)?`, `std.sys.Fs.stat(p)?`, `std.sys.Fs.exists(p)?`, `std.sys.Fs.copy_file(a, b)?`, and `std.fs_ops.walk_dir(dir)?` for a whole tree

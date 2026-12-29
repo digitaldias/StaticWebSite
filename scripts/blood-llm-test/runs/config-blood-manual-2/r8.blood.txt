@@ -1,0 +1,70 @@
+```blood
+namespace app
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            let exists = std.sys.Fs.exists("input.txt")?
+            if !exists {
+                std.sys.Stdio.write_out("no input\n")?
+                return 2
+            }
+            let text = std.sys.Fs.read_text("input.txt")?
+            let lines = text.lines()
+            let m: Map<str, str> = Map.new()
+            for i in 0..lines.len() {
+                let raw = lines[i]
+                let trimmed = raw.trim()
+                if trimmed.len() == 0 {
+                    continue
+                }
+                let first = trimmed.byte(0)
+                if first == '#' {
+                    continue
+                }
+                let line_num = i + 1
+                let eq = trimmed.find("=")
+                if eq.is_none() {
+                    let out = "error line $line_num\n"
+                    std.sys.Stdio.write_out(out)?
+                    return 1
+                }
+                let .Some(pos) = eq else { return 1 }
+                let key = trimmed[0..pos].trim()
+                if key.len() == 0 {
+                    let out = "error line $line_num\n"
+                    std.sys.Stdio.write_out(out)?
+                    return 1
+                }
+                let val = trimmed[pos + 1..].trim()
+                m.insert(key, val)
+            }
+            if m.len() == 0 {
+                return 0
+            }
+            let keys: Vec<str> = m.keys_view()
+            keys.sort()
+            for k in keys {
+                let .Some(v) = m.lookup(k) else { continue }
+                let out = "$k=$v\n"
+                std.sys.Stdio.write_out(out)?
+            }
+            return 0
+        } catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("io error")
+                return 1
+            }
+        }
+    }
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected unhandled_failure: `std.text.find` raises `std.NotFound`, which is not handled here — `try { ... }` only catches failures raised with `?` or `fail`; add `?` to this call so `try` catches it (app.main) at main.blood:25:26 (expr 66)
+  --> main.blood:25:26
+   |
+25 |                 let eq = trimmed.find("=")
+  hint: propagate it with `expr?` (and name it in the signature's `fails { ... }` row), or handle it here: `try { expr? } catch { std.NotFound { .. } => ... }` (or `expr ?? fallback` for a default). Inside a `test "..." { ... }` block no `fails` row is needed: a `?` there fails the test with that error
+error: 1 definition(s) refused

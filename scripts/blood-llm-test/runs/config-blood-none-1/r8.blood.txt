@@ -1,0 +1,41 @@
+```blood
+fn main() {
+    let data = std.sys.Fs.read_text("input.txt")?;
+    let lines = std.strings.Split(data, "\n");
+    let kv = std.collections.HashMap.new();
+
+    for i in 0..lines.len() {
+        let line = lines[i];
+        let trimmed = std.strings.TrimSpace(line);
+        if trimmed == "" || trimmed[0] == '#' {
+            continue;
+        }
+        let eq = std.strings.Index(trimmed, "=");
+        if eq < 0 {
+            std.fmt.Println("error line", std.strconv.Itoa(i+1));
+            std.os.Exit(1);
+        }
+        let key = std.strings.TrimSpace(trimmed[0..eq]);
+        if key == "" {
+            std.fmt.Println("error line", std.strconv.Itoa(i+1));
+            std.os.Exit(1);
+        }
+        let val = std.strings.TrimSpace(trimmed[eq+1..]);
+        kv.insert(key, val);
+    }
+
+    let keys = kv.keys();
+    std.sort.Strings(keys);
+
+    for k in keys {
+        std.fmt.Println(k + "=" + kv.get(k));
+    }
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected unbound_name: std.strings.Split (main.blood) at main.blood:3:17
+ --> main.blood:3:17
+  |
+3 |     let lines = std.strings.Split(data, "\n");

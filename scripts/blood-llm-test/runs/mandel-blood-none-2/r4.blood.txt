@@ -1,0 +1,52 @@
+```blood
+fn main() {
+    let data = std.fs.read("input.txt");
+    if data.is_none() {
+        std.io.print("no input\n");
+        std.os.exit(2);
+    }
+    let content = data.unwrap();
+    let lines = std.str.split(content, "\n");
+    
+    let width = std.str.parse_int(lines[0]);
+    let height = std.str.parse_int(lines[1]);
+    let max_iter = std.str.parse_int(lines[2]);
+
+    let palette = ".:-=+*";
+    let palette_len = std.str.len(palette);
+
+    for row in 0..height {
+        let mut line = std.str.new();
+        let cy = -1.2 + 2.4 * (row as f64) / ((height - 1) as f64);
+        
+        for col in 0..width {
+            let cx = -2.0 + 3.0 * (col as f64) / ((width - 1) as f64);
+            let mut x = 0.0;
+            let mut y = 0.0;
+            let mut n = 0;
+            
+            while n < max_iter && (x * x + y * y) <= 4.0 {
+                let x_temp = x;
+                x = x * x - y * y + cx;
+                y = 2.0 * x_temp * y + cy;
+                n += 1;
+            }
+            
+            if n == max_iter {
+                line.push('#');
+            } else {
+                line.push(palette[n % palette_len]);
+            }
+        }
+        std.io.println(line);
+    }
+    std.os.exit(0);
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected old_syntax: `let mut` was removed; write `let` instead (locals are mutable until borrowed) (main.blood) at main.blood:18:13
+  --> main.blood:18:13
+   |
+18 |         let mut line = std.str.new();

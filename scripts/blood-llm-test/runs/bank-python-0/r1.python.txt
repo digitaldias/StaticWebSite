@@ -1,0 +1,81 @@
+```python
+import sys
+import os
+
+def main():
+    if not os.path.exists("input.txt"):
+        print("no input")
+        sys.exit(2)
+
+    accounts = {}
+    errors = []
+
+    with open("input.txt", "r") as f:
+        lines = f.readlines()
+
+    for i, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if not stripped:
+            continue
+        parts = stripped.split(" ")
+        cmd = parts[0]
+
+        if cmd == "deposit":
+            if len(parts) != 3:
+                print(f"bad line {i}")
+                continue
+            name = parts[1]
+            amount_str = parts[2]
+            if not amount_str.isdigit() or int(amount_str) == 0:
+                print(f"bad line {i}")
+                continue
+            amount = int(amount_str)
+            accounts[name] = accounts.get(name, 0) + amount
+
+        elif cmd == "withdraw":
+            if len(parts) != 3:
+                print(f"bad line {i}")
+                continue
+            name = parts[1]
+            amount_str = parts[2]
+            if not amount_str.isdigit() or int(amount_str) == 0:
+                print(f"bad line {i}")
+                continue
+            amount = int(amount_str)
+            balance = accounts.get(name, 0)
+            if amount > balance:
+                print(f"rejected line {i}")
+                continue
+            accounts[name] = balance - amount
+
+        elif cmd == "transfer":
+            if len(parts) != 4:
+                print(f"bad line {i}")
+                continue
+            from_name = parts[1]
+            to_name = parts[2]
+            amount_str = parts[3]
+            if not amount_str.isdigit() or int(amount_str) == 0:
+                print(f"bad line {i}")
+                continue
+            amount = int(amount_str)
+            from_balance = accounts.get(from_name, 0)
+            if amount > from_balance:
+                print(f"rejected line {i}")
+                continue
+            accounts[from_name] = from_balance - amount
+            accounts[to_name] = accounts.get(to_name, 0) + amount
+
+        else:
+            print(f"bad line {i}")
+
+    for name in sorted(accounts.keys()):
+        print(f"{name} {accounts[name]}")
+
+    sys.exit(0)
+
+if __name__ == "__main__":
+    main()
+```
+
+=== pass

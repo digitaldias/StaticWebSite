@@ -1,0 +1,47 @@
+```blood
+fn main() {
+    let data = std.fs.ReadFile("input.txt");
+    if data.err != nil {
+        std.fmt.Println("no input");
+        std.os.Exit(2);
+    }
+
+    let lines = std.strings.Split(data.val, "\n");
+    let kv = std.collections.HashMap.new();
+
+    for i in 0..lines.len() {
+        let line = lines[i];
+        let trimmed = std.strings.TrimSpace(line);
+        if trimmed == "" || trimmed[0] == '#' {
+            continue;
+        }
+        let eq = std.strings.Index(trimmed, "=");
+        if eq < 0 {
+            std.fmt.Println("error line", std.strconv.Itoa(i+1));
+            std.os.Exit(1);
+        }
+        let key = std.strings.TrimSpace(trimmed[0..eq]);
+        if key == "" {
+            std.fmt.Println("error line", std.strconv.Itoa(i+1));
+            std.os.Exit(1);
+        }
+        let val = std.strings.TrimSpace(trimmed[eq+1..]);
+        kv.insert(key, val);
+    }
+
+    let keys = kv.keys();
+    std.sort.Strings(keys);
+
+    for k in keys {
+        std.fmt.Println(k + "=" + kv.get(k));
+    }
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected unbound_name: std.fs.ReadFile (main.blood) at main.blood:2:16
+ --> main.blood:2:16
+  |
+2 |     let data = std.fs.ReadFile("input.txt");
+  hint: read a file with `std.sys.Fs.read_text(p)?` and write one with `std.sys.write_text(p, text)?`; there are also `std.sys.Fs.list(dir)?`, `std.sys.Fs.stat(p)?`, `std.sys.Fs.exists(p)?`, `std.sys.Fs.copy_file(a, b)?`, and `std.fs_ops.walk_dir(dir)?` for a whole tree

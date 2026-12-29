@@ -1,0 +1,50 @@
+```blood
+namespace app
+
+pub fn main() -> u8 fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let text = if std.sys.Fs.exists("input.txt") ?? false {
+            std.sys.Fs.read_text("input.txt") ?? ""
+        } else {
+            std.sys.Stdio.write_out("no input\n")?
+            return 2
+        }
+        let lines = text.trim().split("\n")
+        let width = std.num.parse_u64(lines[0].trim())
+        let height = std.num.parse_u64(lines[1].trim())
+        let max_iter = std.num.parse_u64(lines[2].trim())
+        let w: f64 = width.to_f64()
+        let h: f64 = height.to_f64()
+        let out: std.bytes.Bytes = std.bytes.Bytes.new()
+        for row in 0..height {
+            let cy: f64 = -1.2 + 2.4 * row.to_f64() / (h - 1.0)
+            for col in 0..width {
+                let cx: f64 = -2.0 + 3.0 * col.to_f64() / (w - 1.0)
+                let n: u64 = loop (x: f64 = 0.0, y: f64 = 0.0, n: u64 = 0) {
+                    if n >= max_iter { break n }
+                    if x * x + y * y > 4.0 { break n }
+                    continue(x * x - y * y + cx, 2.0 * x * y + cy, n + 1)
+                }
+                if n == max_iter {
+                    out.push_byte('#')
+                } else {
+                    let palette: [u8; 6] = b".:-=+*"
+                    out.push_byte(palette[(n % 6).to_u8()])
+                }
+            }
+            out.push_byte('\n')
+        }
+        std.sys.Stdio.write_out(out.view_of())?
+        return 0
+    }
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected unhandled_failure: `std.num.parse_u64` raises `std.Overflow`, `std.Malformed`, which are not handled here — write `try ...`, or handle them with `catch` (app.main) at main.blood:12:21 (expr 27)
+  --> main.blood:12:21
+   |
+12 |         let width = std.num.parse_u64(lines[0].trim())
+  hint: propagate it with `expr?` (adding `fails { std.Overflow, std.Malformed }` to the signature), or handle it here: `try { expr? } catch { std.Overflow { .. } => ... }` (or `expr ?? fallback` for a default). Inside a `test "..." { ... }` block no `fails` row is needed: a `?` there fails the test with that error
+error: 1 definition(s) refused

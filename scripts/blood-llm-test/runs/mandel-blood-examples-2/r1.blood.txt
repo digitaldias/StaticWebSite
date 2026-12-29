@@ -1,0 +1,53 @@
+```blood
+namespace app
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let text: str = try {
+        std.sys.Fs.read_text("input.txt")?
+    } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.write_out("no input\n")?
+            return 2
+        }
+    }
+    let lines = text.lines()
+    let width = std.num.parse_u64(lines[0].trim())?
+    let height = std.num.parse_u64(lines[1].trim())?
+    let max_iter = std.num.parse_u64(lines[2].trim())?
+    let w = (width - 1).to_f64()
+    let h = (height - 1).to_f64()
+    let palette = ".:-=+*"
+    let out = ""
+    for row in 0..height {
+        let cy = -1.2 + 2.4 * row.to_f64() / h
+        for col in 0..width {
+            let cx = -2.0 + 3.0 * col.to_f64() / w
+            let (x, y, n) = loop (x: f64 = 0.0, y: f64 = 0.0, n: u64 = 0) {
+                if n >= max_iter || x * x + y * y > 4.0 {
+                    break (x, y, n)
+                }
+                continue(x * x - y * y + cx, 2.0 * x * y + cy, n + 1)
+            }
+            if n == max_iter {
+                out.push("#")
+            } else {
+                let idx = (n % 6).to_u64()
+                let c = palette.byte(idx)
+                out.push(std.text.Char(c).to_str())
+            }
+        }
+        out.push("\n")
+    }
+    std.sys.Stdio.write_out(out)?
+    0
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected unhandled_failure: `std.sys.IoError` is not handled here — add `std.sys.IoError` to this function's `fails { ... }` clause (`fails { std.sys.IoError }` where it has none), or handle it with `try { ... } catch { std.sys.IoError { .. } => ... }` (app.main) at main.blood:8:13 (expr 7)
+ --> main.blood:8:13
+  |
+8 |             std.sys.Stdio.write_out("no input\n")?
+  hint: propagate it with `expr?` (adding `fails { std.sys.IoError }` to the signature), or handle it here: `try { expr? } catch { std.sys.IoError { .. } => ... }` (or `expr ?? fallback` for a default). Inside a `test "..." { ... }` block no `fails` row is needed: a `?` there fails the test with that error
+error: 1 definition(s) refused

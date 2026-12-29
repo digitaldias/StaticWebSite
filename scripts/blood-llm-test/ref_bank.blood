@@ -1,0 +1,47 @@
+namespace app
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    if !std.sys.Fs.exists("input.txt")? {
+        std.sys.Stdio.write_out("no input\n")?
+        return 2
+    }
+    let text = std.sys.Fs.read_text("input.txt")?
+    let lines = text.lines()
+    let bal: Map<str, u64> = Map.new()
+    for i in 0..lines.len() {
+        if lines[i].trim().is_empty() { continue }
+        let p = lines[i].split(" ")
+        let need = match p[0] {
+            "deposit" => 3u64,
+            "withdraw" => 3u64,
+            "transfer" => 4u64,
+            _ => 0u64,
+        }
+        let amount = if need == p.len() { std.num.parse_u64(p[need - 1]) ?? 0 } else { 0u64 }
+        let named = need == p.len() && !p[1].is_empty() && !p[need - 2].is_empty()
+        if amount == 0 || !named {
+            std.sys.Stdio.write_out("bad line ${i + 1}\n")?
+            continue
+        }
+        let have = bal.lookup(p[1]) ?? 0
+        if p[0] == "deposit" {
+            bal.insert(p[1].clone(), have + amount)
+        } else if have < amount {
+            std.sys.Stdio.write_out("rejected line ${i + 1}\n")?
+        } else {
+            bal.insert(p[1].clone(), have - amount)
+            if p[0] == "transfer" {
+                let to = bal.lookup(p[2]) ?? 0
+                bal.insert(p[2].clone(), to + amount)
+            }
+        }
+    }
+    let keys: Vec<str> = []
+    bal.for_each { k, _v => keys.push(k.clone()) }
+    keys.sort()
+    for i in 0..keys.len() {
+        let v = bal.lookup(keys[i]) ?? 0
+        std.sys.Stdio.write_out("${keys[i]} $v\n")?
+    }
+    0
+}

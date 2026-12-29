@@ -1,0 +1,58 @@
+```blood
+fn main() {
+    let data = std.fs.read("input.txt")
+    if data == "" {
+        std.io.print("no input")
+        std.os.exit(2)
+    }
+
+    let lines = std.str.split(data, "\n")
+    if std.str.len(lines) < 3 {
+        std.io.print("no input")
+        std.os.exit(2)
+    }
+
+    let width = std.str.to_int(lines[0])
+    let height = std.str.to_int(lines[1])
+    let max_iter = std.str.to_int(lines[2])
+
+    let palette = ".:-=+*"
+
+    let mut row = 0
+    while row < height {
+        let cy = -1.2 + 2.4 * row / (height - 1)
+        let mut line = ""
+        let mut col = 0
+        while col < width {
+            let cx = -2.0 + 3.0 * col / (width - 1)
+            let mut x = 0.0
+            let mut y = 0.0
+            let mut n = 0
+            while n < max_iter && x * x + y * y <= 4.0 {
+                let new_x = x * x - y * y + cx
+                let new_y = 2.0 * x * y + cy
+                x = new_x
+                y = new_y
+                n = n + 1
+            }
+            if n == max_iter {
+                line = line + "#"
+            } else {
+                line = line + std.str.sub(palette, n % 6, n % 6 + 1)
+            }
+            col = col + 1
+        }
+        std.io.println(line)
+        row = row + 1
+    }
+
+    std.os.exit(0)
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected old_syntax: `let mut` was removed; write `let` instead (locals are mutable until borrowed) (main.blood) at main.blood:20:9
+  --> main.blood:20:9
+   |
+20 |     let mut row = 0

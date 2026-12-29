@@ -1,0 +1,58 @@
+```blood
+// package.blood
+deps:
+  - std.text
+  - std.os
+  - std.str
+  - std.sort
+```
+
+```blood
+// main.blood
+fn main() {
+    data, err := std.os.ReadFile("input.txt")
+    if err != nil {
+        std.text.Println("no input")
+        std.os.Exit(2)
+    }
+
+    lines := std.str.Split(string(data), "\n")
+    m := map[string]string{}
+
+    for i, line := range lines {
+        trimmed := std.text.TrimSpace(line)
+        if trimmed == "" || std.text.HasPrefix(trimmed, "#") {
+            continue
+        }
+        idx := std.str.Index(line, "=")
+        if idx < 0 {
+            std.text.Println("error line " + std.str.Itoa(i+1))
+            std.os.Exit(1)
+        }
+        key := std.text.TrimSpace(line[:idx])
+        if key == "" {
+            std.text.Println("error line " + std.str.Itoa(i+1))
+            std.os.Exit(1)
+        }
+        value := std.text.TrimSpace(line[idx+1:])
+        m[key] = value
+    }
+
+    keys := make([]string, 0, len(m))
+    for k := range m {
+        keys = append(keys, k)
+    }
+    std.sort.Strings(keys)
+
+    for _, k := range keys {
+        std.text.Println(k + "=" + m[k])
+    }
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected syntax_error: expected a newline or ';' (main.blood) at main.blood:3:9
+ --> main.blood:3:9
+  |
+3 |     data, err := std.os.ReadFile("input.txt")

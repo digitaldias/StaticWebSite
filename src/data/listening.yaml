@@ -1,6 +1,16 @@
 # History of the homepage "Listening" pick, newest first. The first entry shows in the Now box.
 # artist and song are required; guest, genres, spotify (artist URL), song_url and note_en / note_nb are optional.
 # Facts come from the Spotify API. It returns no genres, so none are listed.
+- date: 2026-12-29
+  artist: Pentatonix
+  spotify: https://open.spotify.com/artist/26AHtbjWKiwYzsoGoUZq53
+  song: Feel It Still
+  song_url: https://open.spotify.com/track/4Ry81RnXmSSmSyqtjGlMkk
+  image: /images/listening/pentatonix.jpg
+  image_alt_en: "Five singers from Pentatonix on stage in red and black stage clothes, each singing into a microphone, with red and blue lights behind them."
+  image_alt_nb: "Fem sangere fra Pentatonix på scenen i røde og svarte sceneklær, alle med mikrofon, med røde og blå lys bak seg."
+  image_caption_en: "Pentatonix at USANA Amphitheatre, 12 July 2018. Photo: Ben P L, CC BY-SA 2.0, cropped."
+  image_caption_nb: "Pentatonix på USANA Amphitheatre 12. juli 2018. Foto: Ben P L, CC BY-SA 2.0, beskåret."
 - date: 2026-11-21
   artist: Richard Bona
   spotify: https://open.spotify.com/artist/70wm2qxYZ4i2KqcyyH2GyT

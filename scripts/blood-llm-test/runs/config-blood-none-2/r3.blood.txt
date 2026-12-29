@@ -1,0 +1,48 @@
+```blood
+func main() {
+	data, err := std.os.ReadFile("input.txt")
+	if err != nil {
+		std.fmt.Println("no input")
+		std.os.Exit(2)
+	}
+
+	lines := std.strings.Split(string(data), "\n")
+	config := make(map[string]string)
+
+	for i, line := range lines {
+		trimmed := std.strings.TrimSpace(line)
+		if trimmed == "" || std.strings.HasPrefix(trimmed, "#") {
+			continue
+		}
+		idx := std.strings.Index(line, "=")
+		if idx == -1 {
+			std.fmt.Printf("error line %d\n", i+1)
+			std.os.Exit(1)
+		}
+		key := std.strings.TrimSpace(line[:idx])
+		if key == "" {
+			std.fmt.Printf("error line %d\n", i+1)
+			std.os.Exit(1)
+		}
+		value := std.strings.TrimSpace(line[idx+1:])
+		config[key] = value
+	}
+
+	keys := make([]string, 0, len(config))
+	for k := range config {
+		keys = append(keys, k)
+	}
+	std.sort.Strings(keys)
+
+	for _, k := range keys {
+		std.fmt.Printf("%s=%s\n", k, config[k])
+	}
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected syntax_error: `func` is `fn`: write `fn name(x: u64) -> u64 { .. }` (main.blood) at main.blood:1:1
+ --> main.blood:1:1
+  |
+1 | func main() {

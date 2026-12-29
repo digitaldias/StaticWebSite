@@ -1,0 +1,174 @@
+```blood
+namespace app
+
+@derive(Copy)
+pub struct ErrKind {
+    bad: bool,
+    rejected: bool,
+    line: u64,
+}
+
+pub fn parse_amount(s: str) -> u64 fails { ErrKind } {
+    if s.len() == 0 {
+        fail ErrKind { bad: true, rejected: false, line: 0 }
+    }
+    let n = 0
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if c < '0' || c > '9' {
+            fail ErrKind { bad: true, rejected: false, line: 0 }
+        }
+        let d = (c - '0').to_u64()
+        n = n.wrapping_mul(10).wrapping_add(d)
+    }
+    if n == 0 {
+        fail ErrKind { bad: true, rejected: false, line: 0 }
+    }
+    n
+}
+
+pub fn run(text: str) -> str {
+    let balances: Map<str, u64> = Map.new()
+    let out = ""
+    let lines = text.split("\n")
+    loop (idx: u64 = 0) {
+        if idx >= lines.len() {
+            break
+        }
+        let line = lines[idx].trim()
+        if line.is_empty() {
+            continue(idx + 1)
+        }
+        let lineno = idx + 1
+        let fields = line.split(" ")
+        let cmd = fields[0]
+        if cmd == "deposit" {
+            if fields.len() != 3 {
+                out.push("bad line $lineno\n")
+                continue(idx + 1)
+            }
+            let name = fields[1]
+            let amt = try {
+                parse_amount(fields[2])
+            } catch {
+                ErrKind { bad: true, .. } => {
+                    out.push("bad line $lineno\n")
+                    continue(idx + 1)
+                },
+                ErrKind { rejected: _, .. } => 0,
+            }
+            let cur = balances.lookup(name) ?? 0
+            balances.insert(name, cur + amt)
+            continue(idx + 1)
+        } else if cmd == "withdraw" {
+            if fields.len() != 3 {
+                out.push("bad line $lineno\n")
+                continue(idx + 1)
+            }
+            let name = fields[1]
+            let amt = try {
+                parse_amount(fields[2])
+            } catch {
+                ErrKind { bad: true, .. } => {
+                    out.push("bad line $lineno\n")
+                    continue(idx + 1)
+                },
+                ErrKind { rejected: _, .. } => 0,
+            }
+            let cur = balances.lookup(name) ?? 0
+            if amt > cur {
+                out.push("rejected line $lineno\n")
+                continue(idx + 1)
+            }
+            balances.insert(name, cur - amt)
+            continue(idx + 1)
+        } else if cmd == "transfer" {
+            if fields.len() != 4 {
+                out.push("bad line $lineno\n")
+                continue(idx + 1)
+            }
+            let from = fields[1]
+            let to = fields[2]
+            let amt = try {
+                parse_amount(fields[3])
+            } catch {
+                ErrKind { bad: true, .. } => {
+                    out.push("bad line $lineno\n")
+                    continue(idx + 1)
+                },
+                ErrKind { rejected: _, .. } => 0,
+            }
+            let src = balances.lookup(from) ?? 0
+            if amt > src {
+                out.push("rejected line $lineno\n")
+                continue(idx + 1)
+            }
+            balances.insert(from, src - amt)
+            let dst = balances.lookup(to) ?? 0
+            balances.insert(to, dst + amt)
+            continue(idx + 1)
+        } else {
+            out.push("bad line $lineno\n")
+            continue(idx + 1)
+        }
+    }
+    let entries: Vec<(str, u64)> = []
+    balances.for_each { name, bal => entries.push((name.clone(), bal)) }
+    entries.sort_by { a, b => a.0.cmp(b.0) }
+    for e in entries {
+        out.push("${e.0} ${e.1}\n")
+    }
+    out
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let text = try {
+        std.sys.Fs.read_text("input.txt")?
+    } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.write_out("no input\n") ?? ()
+            return 2
+        },
+        std.Malformed { .. } => {
+            std.sys.Stdio.write_out("no input\n") ?? ()
+            return 2
+        },
+    }
+    try {
+        let output = run(text)
+        std.sys.Stdio.write_out(output)?
+    } catch {
+        std.sys.IoError { .. } => return 1,
+    }
+    0
+}
+
+test "deposit withdraw transfer" {
+    let input = "deposit alice 100\nwithdraw alice 30\ntransfer alice bob 20\n"
+    assert run(input) == "alice 50\nbob 20\n"
+}
+
+test "bad lines and rejected" {
+    let input = "badline foo\nwithdraw alice 5\ndeposit x 0\ndeposit x 50\nwithdraw x 60\nfoo bar baz\n"
+    assert run(input) == "bad line 1\nrejected line 2\nbad line 3\nx 50\nrejected line 5\nbad line 6\n"
+}
+
+test "blank lines ignored" {
+    let input = "deposit a 10\n\ndeposit b 20\n\n"
+    assert run(input) == "a 10\nb 20\n"
+}
+
+test "transfer creates account" {
+    let input = "deposit a 100\ntransfer a b 50\n"
+    assert run(input) == "a 50\nb 50\n"
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected unhandled_failure: `app.parse_amount` raises `app.ErrKind`, which is not handled here — `try { ... }` only catches failures raised with `?` or `fail`; add `?` to this call so `try` catches it (app.run) at main.blood:51:17 (expr 80)
+  --> main.blood:51:17
+   |
+51 |                 parse_amount(fields[2])
+  hint: propagate it with `expr?` (adding `fails { app.ErrKind }` to the signature), or handle it here: `try { expr? } catch { app.ErrKind { .. } => ... }` (or `expr ?? fallback` for a default). Inside a `test "..." { ... }` block no `fails` row is needed: a `?` there fails the test with that error
+error: 1 definition(s) refused

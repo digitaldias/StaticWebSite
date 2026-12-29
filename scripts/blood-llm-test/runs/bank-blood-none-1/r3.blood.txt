@@ -1,0 +1,104 @@
+```blood
+func main() {
+    data, err := os.ReadFile("input.txt")
+    if err != nil {
+        std.io.println("no input")
+        os.Exit(2)
+    }
+
+    balances := make(map[string]int)
+    lines := std.text.split(string(data), "\n")
+
+    for i := 0; i < len(lines); i++ {
+        line := std.text.trim(lines[i])
+        if line == "" {
+            continue
+        }
+        lineNum := i + 1
+        parts := std.text.split(line, " ")
+
+        switch parts[0] {
+        case "deposit":
+            if len(parts) != 3 {
+                std.io.println("bad line", lineNum)
+                continue
+            }
+            amt, ok := parseAmount(parts[2])
+            if !ok {
+                std.io.println("bad line", lineNum)
+                continue
+            }
+            balances[parts[1]] += amt
+
+        case "withdraw":
+            if len(parts) != 3 {
+                std.io.println("bad line", lineNum)
+                continue
+            }
+            amt, ok := parseAmount(parts[2])
+            if !ok {
+                std.io.println("bad line", lineNum)
+                continue
+            }
+            if balances[parts[1]] < amt {
+                std.io.println("rejected line", lineNum)
+                continue
+            }
+            balances[parts[1]] -= amt
+
+        case "transfer":
+            if len(parts) != 4 {
+                std.io.println("bad line", lineNum)
+                continue
+            }
+            amt, ok := parseAmount(parts[3])
+            if !ok {
+                std.io.println("bad line", lineNum)
+                continue
+            }
+            if balances[parts[1]] < amt {
+                std.io.println("rejected line", lineNum)
+                continue
+            }
+            balances[parts[1]] -= amt
+            balances[parts[2]] += amt
+
+        default:
+            std.io.println("bad line", lineNum)
+        }
+    }
+
+    names := make([]string, 0, len(balances))
+    for name := range balances {
+        names = append(names, name)
+    }
+    std.sort.Strings(names)
+
+    for _, name := range names {
+        std.io.println(name, balances[name])
+    }
+}
+
+func parseAmount(s string) (int, bool) {
+    if len(s) == 0 {
+        return 0, false
+    }
+    for i := 0; i < len(s); i++ {
+        if s[i] < '0' || s[i] > '9' {
+            return 0, false
+        }
+    }
+    n, err := std.nums.Atoi(s)
+    if err != nil || n <= 0 {
+        return 0, false
+    }
+    return n, true
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected syntax_error: `func` is `fn`: write `fn name(x: u64) -> u64 { .. }` (main.blood) at main.blood:1:1
+ --> main.blood:1:1
+  |
+1 | func main() {

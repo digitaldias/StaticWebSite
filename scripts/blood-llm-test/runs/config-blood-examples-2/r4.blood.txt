@@ -1,0 +1,60 @@
+```blood
+namespace app
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let text: str = try {
+        std.sys.Fs.read_text("input.txt")?
+    } catch {
+        std.sys.IoError { .. } => {
+            try {
+                std.sys.Stdio.write_out("no input\n")?
+            } catch {
+                std.sys.IoError { .. } => ()
+            }
+            return 2
+        }
+        std.Malformed { .. } => return 1
+    }
+
+    let m: Map<str, str> = Map.new()
+    let lines: Vec<str> = text.lines()
+    loop (i: u64 = 0) {
+        if i >= lines.len() { break }
+        let line = lines[i].trim()
+        if line.is_empty() || line.starts_with("#") {
+            continue(i + 1)
+        }
+        let pos = line.find("=")
+        if pos is .None {
+            try { std.sys.Stdio.write_out("error line ${i + 1}\n")? } catch { std.sys.IoError { .. } => () }
+            return 1
+        }
+        let eq = pos.unwrap_or(0)
+        let key: view str = line[..eq].trim()
+        let val: view str = line[(eq + 1)..].trim()
+        if key.is_empty() {
+            try { std.sys.Stdio.write_out("error line ${i + 1}\n")? } catch { std.sys.IoError { .. } => () }
+            return 1
+        }
+        m.insert(key.to_owned(), val.to_owned())
+        continue(i + 1)
+    }
+
+    let keys: Vec<str> = m.keys()
+    keys.sort()
+    for k in keys {
+        let v = m.get(k) ?? ""
+        try { std.sys.Stdio.write_out("$k=$v\n")? } catch { std.sys.IoError { .. } => () }
+    }
+    0
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected unhandled_failure: `std.text.find` raises `std.NotFound`, which is not handled here — write `try ...`, or handle them with `catch` (app.main) at main.blood:26:19 (expr 53)
+  --> main.blood:26:19
+   |
+26 |         let pos = line.find("=")
+  hint: propagate it with `expr?` (and name it in the signature's `fails { ... }` row), or handle it here: `try { expr? } catch { std.NotFound { .. } => ... }` (or `expr ?? fallback` for a default). Inside a `test "..." { ... }` block no `fails` row is needed: a `?` there fails the test with that error
+error: 1 definition(s) refused

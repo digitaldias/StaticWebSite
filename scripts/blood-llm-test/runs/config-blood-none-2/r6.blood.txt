@@ -1,0 +1,49 @@
+```blood
+fn main() {
+    let data = std.fs.ReadFile("input.txt");
+    if !data.ok() {
+        std.io.Println("no input");
+        std.process.Exit(2);
+    }
+    let content = data.unwrap();
+
+    let lines = std.str.Split(content, "\n");
+    let config = std.map.New[string, string]();
+
+    for i, line in lines.iter().enumerate() {
+        let trimmed = std.str.TrimSpace(line);
+        if trimmed.len() == 0 || trimmed.starts_with("#") {
+            continue;
+        }
+        let idx = std.str.Index(line, "=");
+        if idx < 0 {
+            std.io.Printf("error line {}\n", i + 1);
+            std.process.Exit(1);
+        }
+        let key = std.str.TrimSpace(line.slice(0, idx));
+        if key.len() == 0 {
+            std.io.Printf("error line {}\n", i + 1);
+            std.process.Exit(1);
+        }
+        let value = std.str.TrimSpace(line.slice(idx + 1));
+        config.Set(key, value);
+    }
+
+    let keys = std.vec.New[string]();
+    for k in config.Keys() {
+        keys.push(k);
+    }
+    std.sort.Strings(keys);
+
+    for k in keys {
+        std.io.Printf("{}={}\n", k, config.Get(k));
+    }
+}
+```
+
+=== compile
+The program does not build:
+[load] rejected syntax_error: expected `]`, found `,` (main.blood) at main.blood:10:36
+  --> main.blood:10:36
+   |
+10 |     let config = std.map.New[string, string]();

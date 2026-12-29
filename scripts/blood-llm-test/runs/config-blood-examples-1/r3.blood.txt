@@ -1,0 +1,135 @@
+```blood
+namespace app
+
+pub struct ParseError { line: u64 }
+
+pub fn parse(text: str) -> Map<str, str> fails { ParseError } {
+    let m = Map.new()
+    let lines = text.split("\n")
+    for i in 0..lines.len() {
+        let line = lines[i].trim()
+        if line.is_empty() || line.starts_with("#") {
+            continue
+        }
+        let eq = line.find("=") ?? line.len()
+        if eq == line.len() {
+            fail ParseError { line: (i + 1).to_u64() }
+        }
+        let key = line[0..eq].trim()
+        let value = line[(eq + 1)..].trim()
+        if key.is_empty() {
+            fail ParseError { line: (i + 1).to_u64() }
+        }
+        m.insert(key, value)
+    }
+    m
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let text = try {
+        std.sys.Fs.read_text("input.txt")?
+    } catch {
+        std.sys.IoError { kind: .NotFound, .. } => {
+            try { std.sys.Stdio.write_out("no input\n")?; return 2 } catch { _ => return 2 }
+        },
+        std.sys.IoError { .. } => {
+            try { std.sys.Stdio.write_out("no input\n")?; return 2 } catch { _ => return 2 }
+        },
+        std.Malformed { .. } => {
+            try { std.sys.Stdio.write_out("no input\n")?; return 2 } catch { _ => return 2 }
+        },
+    }
+    let m = try {
+        parse(text)?
+    } catch {
+        ParseError { line } => {
+            let msg = "error line $line\n"
+            try { std.sys.Stdio.write_out(msg)? } catch { _ => () }
+            return 1
+        },
+    }
+    let keys = Vec.with_capacity(m.len())
+    for k in m.keys_view() {
+        keys.push(k.clone())
+    }
+    keys.sort()
+    for k in keys {
+        let v = m.lookup(k) ?? ""
+        let out = "$k=$v\n"
+        try { std.sys.Stdio.write_out(out)? } catch { _ => () }
+    }
+    0
+}
+
+test "parses valid config" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("input.txt", "a=1\nb=2\n")?
+        assert main() == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "a=1\nb=2\n"
+    }
+}
+
+test "blank and comment lines ignored" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("input.txt", "\n# comment\n  # spaced\nx=1\n")?
+        assert main() == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "x=1\n"
+    }
+}
+
+test "later key overrides earlier" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("input.txt", "a=1\na=2\n")?
+        assert main() == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "a=2\n"
+    }
+}
+
+test "missing file prints no input" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        assert main() == 2
+        assert std.sys.Stdio.Capture.stdout_text()? == "no input\n"
+    }
+}
+
+test "line with no equals prints error" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("input.txt", "ok=1\nbadline\n")?
+        assert main() == 1
+        assert std.sys.Stdio.Capture.stdout_text()? == "error line 2\n"
+    }
+}
+
+test "empty key prints error" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("input.txt", "=value\n")?
+        assert main() == 1
+        assert std.sys.Stdio.Capture.stdout_text()? == "error line 1\n"
+    }
+}
+
+test "empty file prints nothing" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("input.txt", "")?
+        assert main() == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == ""
+    }
+}
+
+test "trims spaces around key and value" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("input.txt", "  key  =  val  \n")?
+        assert main() == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "key=val\n"
+    }
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected dot_call: no method `.to_u64` on `u64` (app.parse) at main.blood:15:37 (expr 41)
+  --> main.blood:15:37
+   |
+15 |             fail ParseError { line: (i + 1).to_u64() }
+  hint: read a number from a `str` with `std.num.parse_u64(s)?`, `std.num.parse_i64(s)?` or `std.num.parse_f64(s)?`; a value that has the type already needs no conversion
+error: 1 definition(s) refused

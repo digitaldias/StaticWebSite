@@ -1,0 +1,113 @@
+```blood
+namespace app
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let text = try {
+        std.sys.Fs.read_text("input.txt")?
+    } catch {
+        std.sys.IoError { .. } => {
+            try { std.sys.Stdio.write_out("no input\n")? } catch { std.sys.IoError { .. } => () }
+            return 2
+        },
+        std.Malformed { .. } => {
+            try { std.sys.Stdio.write_out("no input\n")? } catch { std.sys.IoError { .. } => () }
+            return 2
+        },
+    }
+    let m = Map.new()
+    let lines = text.lines()
+    for i in 0..lines.len() {
+        let line = lines[i].trim()
+        if line.is_empty() {
+            continue
+        }
+        if line.byte(0) == '#' {
+            continue
+        }
+        let eq = line.find("=") ?? line.len()
+        if eq == line.len() {
+            try { std.sys.Stdio.write_out("error line ${i + 1}\n")? } catch { std.sys.IoError { .. } => () }
+            return 1
+        }
+        let key = line[0..eq].trim()
+        if key.is_empty() {
+            try { std.sys.Stdio.write_out("error line ${i + 1}\n")? } catch { std.sys.IoError { .. } => () }
+            return 1
+        }
+        let val = line[(eq + 1)..].trim()
+        m.insert(key, val)
+    }
+    let keys = m.keys()
+    keys.sort()
+    for k in keys {
+        let v = m.get(k) ?? ""
+        try { std.sys.Stdio.write_out("$k=$v\n")? } catch { std.sys.IoError { .. } => () }
+    }
+    0
+}
+
+test "parses a simple config" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("/input.txt", "b=2\na=1\n")?
+        assert main() == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "a=1\nb=2\n"
+    }
+}
+
+test "skips blanks and comments" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("/input.txt", "# comment\n\nx=hello\n  # another\n")?
+        assert main() == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "x=hello\n"
+    }
+}
+
+test "later key overrides earlier" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("/input.txt", "k=first\nk=second\n")?
+        assert main() == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "k=second\n"
+    }
+}
+
+test "missing file prints no input" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        assert main() == 2
+        assert std.sys.Stdio.Capture.stdout_text()? == "no input\n"
+    }
+}
+
+test "line without equals prints error" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("/input.txt", "a=1\nbadline\n")?
+        assert main() == 1
+        assert std.sys.Stdio.Capture.stdout_text()? == "error line 2\n"
+    }
+}
+
+test "empty key prints error" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("/input.txt", " =value\n")?
+        assert main() == 1
+        assert std.sys.Stdio.Capture.stdout_text()? == "error line 1\n"
+    }
+}
+
+test "empty file prints nothing" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("/input.txt", "")?
+        assert main() == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == ""
+    }
+}
+
+test "trims spaces around key and value" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.write_text("/input.txt", "  key  =  val  \n")?
+        assert main() == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "key=val\n"
+    }
+}
+```
+
+=== pass

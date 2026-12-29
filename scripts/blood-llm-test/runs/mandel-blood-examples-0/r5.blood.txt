@@ -1,0 +1,57 @@
+```blood
+namespace app
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let text = try {
+        std.sys.Fs.read_text("input.txt")?
+    } catch {
+        std.sys.IoError { .. } => {
+            try { std.sys.Stdio.write_out("no input\n")? } catch { std.sys.IoError { .. } => () }
+            return 2
+        },
+        std.Malformed { .. } => {
+            try { std.sys.Stdio.write_out("no input\n")? } catch { std.sys.IoError { .. } => () }
+            return 2
+        },
+    }
+    let lines = text.lines()
+    let width = std.num.parse_u64(lines[0].trim()) ?? 0
+    let height = std.num.parse_u64(lines[1].trim()) ?? 0
+    let max_iter = std.num.parse_u64(lines[2].trim()) ?? 0
+    let out = std.bytes.Bytes.with_capacity(64)
+    let denom_w = (width - 1).to_f64()
+    let denom_h = (height - 1).to_f64()
+    for row in 0..height {
+        for col in 0..width {
+            let cx = -2.0 + 3.0 * col.to_f64() / denom_w
+            let cy = -1.2 + 2.4 * row.to_f64() / denom_h
+            let x = 0.0
+            let y = 0.0
+            let n = 0
+            while n < max_iter && x * x + y * y <= 4.0 {
+                let nx = x * x - y * y + cx
+                y = 2.0 * x * y + cy
+                x = nx
+                n += 1
+            }
+            if n == max_iter {
+                out.push_byte('#')
+            } else {
+                let palette: [u8; 6] = b".:-=+*"
+                out.push_byte(palette[(n % 6).to_u64()])
+            }
+        }
+        out.push_byte('\n')
+    }
+    try { std.sys.Stdio.write_out(out.view_of())? } catch { std.sys.IoError { .. } => () }
+    0
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected untyped_literal: the literal has no type from its slot: annotate the binding, field, or parameter with a type that fits every operand (app.main) at main.blood:30:52 (expr 111)
+  --> main.blood:30:52
+   |
+30 |             while n < max_iter && x * x + y * y <= 4.0 {
+error: 1 definition(s) refused

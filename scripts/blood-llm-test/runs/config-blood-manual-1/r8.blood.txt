@@ -1,0 +1,58 @@
+```blood
+namespace app
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let path = if args.len() > 0 { args[0] } else { "input.txt" }
+        let exists = std.sys.Fs.exists(path) ?? false
+        if !exists {
+            std.sys.Stdio.write_out("no input\n") ?? ()
+            return 2
+        }
+        let content = std.sys.Fs.read_text(path) ?? ""
+        let m: Map<str, str> = Map.new()
+        let lines = content.lines()
+        for i in 0..lines.len() {
+            let line = lines[i]
+            let trimmed = line.trim()
+            if trimmed.len() == 0 {
+                continue
+            }
+            if trimmed.starts_with("#") {
+                continue
+            }
+            let eq = trimmed.find("=")
+            if eq is .None {
+                std.sys.Stdio.write_out("error line ${i + 1}\n") ?? ()
+                return 1
+            }
+            let pos = eq.unwrap_or(0)
+            let key = trimmed[0..pos].trim()
+            if key.len() == 0 {
+                std.sys.Stdio.write_out("error line ${i + 1}\n") ?? ()
+                return 1
+            }
+            let val = trimmed[pos + 1..].trim()
+            m.insert(key, val)
+        }
+        let keys: Vec<str> = []
+        m.for_each { k, _ => { keys.push(k); () } }
+        keys.sort()
+        for k in keys {
+            let v = m.get(k) ?? ""
+            std.sys.Stdio.write_out("$k=$v\n") ?? ()
+        }
+        return 0
+    }
+}
+```
+
+=== compile
+The program does not build:
+[check] rejected unhandled_failure: `std.text.find` raises `std.NotFound`, which is not handled here — write `try ...`, or handle them with `catch` (app.main) at main.blood:24:22 (expr 71)
+  --> main.blood:24:22
+   |
+24 |             let eq = trimmed.find("=")
+  hint: propagate it with `expr?` (and name it in the signature's `fails { ... }` row), or handle it here: `try { expr? } catch { std.NotFound { .. } => ... }` (or `expr ?? fallback` for a default). Inside a `test "..." { ... }` block no `fails` row is needed: a `?` there fails the test with that error
+error: 1 definition(s) refused
