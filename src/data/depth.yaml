@@ -650,5 +650,61 @@
         "score": 263
       }
     ]
+  },
+  "2027-01-02-household-humanoid-robot-2030": {
+    "sections": [
+      {
+        "heading": "(opening)",
+        "score": 147
+      },
+      {
+        "heading": "Home robots in January 2027: four I'm watching",
+        "score": 156
+      },
+      {
+        "heading": "Stairs: my non-negotiable",
+        "score": 166
+      },
+      {
+        "heading": "Laundry: folding is the easy part",
+        "score": 150
+      },
+      {
+        "heading": "The bedsheet test: changing my bedding",
+        "score": 157
+      },
+      {
+        "heading": "Groceries and the fridge: my software keeps the inventory",
+        "score": 165
+      },
+      {
+        "heading": "Cleaning and cooking: a lower bar",
+        "score": 173
+      },
+      {
+        "heading": "A developer platform: the robot does hands",
+        "score": 186
+      },
+      {
+        "heading": "Privacy: local inference isn't local data",
+        "score": 189
+      },
+      {
+        "heading": "Reliability: publish the failures",
+        "score": 144
+      },
+      {
+        "heading": "Before 2030: what's realistic",
+        "score": 151
+      },
+      {
+        "heading": "The bigger point: a robot that owns the chore",
+        "score": 170
+      },
+      {
+        "heading": "Call me when it changes my duvet cover",
+        "score": 141
+      }
+    ]
   }
 }

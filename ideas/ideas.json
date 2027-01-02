@@ -84,7 +84,7 @@
     "id": "makeimage-lokal-bildegenerering",
     "title": "Slik bygde jeg makeImage, kommandoen som lager bilder med en lokal modell",
     "added": "2026-11-18",
-    "status": "ny",
+    "status": "avvist",
     "basis": "Pedros eget forslag 2026-11-18. makeImage lager alle forsidebildene på sidene (Krea 2 Turbo på ComfyUI); ingen lesertall bak.",
     "why": "Hvert innlegg her har et bilde laget av kommandoen, så leseren har allerede sett resultatet. Innlegget gir en oppskrift de kan bygge selv, med verktøyet som eksempel.",
     "about": "Veien fra første forsøk til en kommando som tar en prompt og gir et ferdig optimalisert bilde med metadata: valg av modell og ComfyUI, hvordan prompten ble til, hva som gikk galt og hva som ble løsningen. Trenger din fortelling: hva du prøvde først, hva som feilet, hvor lang tid et bilde tar og hva maskinen er. Ingen tall eller hendelser uten at du har oppgitt dem."
@@ -93,7 +93,7 @@
     "id": "administrere-bloggen-og-hente-statistikk",
     "title": "Slik administrerer jeg bloggen og henter statistikk med Claude",
     "added": "2026-11-18",
-    "status": "ny",
+    "status": "avvist",
     "basis": "Pedros eget forslag 2026-11-18. Oppsettet finnes i repoet: justfile med `just stats`, dd-desk-panelet, Cloudflare, Search Console og ideer-siden; ingen lesertall bak.",
     "why": "Hele oppsettet kan beskrives som en oppskrift: én kommando som henter tall fra flere kilder, et panel ved siden av chatten og en liste med ideer som følger trafikken. Leseren kan bygge samme for sin egen blogg.",
     "about": "Hvordan en vanlig arbeidsdag på bloggen ser ut: `just stats` med Cloudflare, Search Console, Hacker News og Dev.to, panelet med agenda og ideer, og hva tallene faktisk har endret i det du skriver. Trenger din fortelling: hva du gjorde før, hva du bruker tallene til og hva du har latt være å måle. Ingen tall eller hendelser uten at du har oppgitt dem."
@@ -120,7 +120,7 @@
     "id": "musikken-bak-listening",
     "title": "Musikken jeg koder til, og hvorfor jeg sjekker at den ikke er AI",
     "added": "2026-11-21",
-    "status": "ny",
+    "status": "avvist",
     "basis": "Cloudflare 7 dager: /nb/listening/ 9 sidevisninger, /nb/ -> /nb/listening/ 5 overganger, Soho Blues-innlegget -> /nb/listening/ 2. Search Console 28 dager: «soho blues band» 170 visninger på plass 6,6.",
     "why": "Lesere går fra forsiden og fra Soho Blues-innlegget videre til Listening-siden. Musikk er det eneste temaet som gir søketrafikk nå.",
     "about": "Et innlegg om hva Pedro hører på mens han jobber, knyttet til Listening-siden og hvordan han nå sjekker om nye artister er ekte. Trenger Pedros egne valg og historier; ingenting skal gjettes."
@@ -129,7 +129,7 @@
     "id": "sjekk-om-artist-er-ai",
     "title": "Slik sjekker du om en artist på Spotify er AI",
     "added": "2026-11-21",
-    "status": "ny",
+    "status": "avvist",
     "basis": "Search Console 28 dager: «is soho blues band ai» 35 visninger på plass 1,5, «soho blues band is it ai» 5 på plass 1,4, «dusty strings singer ai» 4 på plass 7,2, «is it ai» 3. Soho Blues-innlegget har 451 visninger og 16 klikk, flest på hele nettstedet.",
     "why": "Folk søker «is X ai» om flere artister enn SOHO Blues Band. En sjekkliste som virker på hvilken som helst artist fanger de søkene, mens Soho Blues-innlegget bare svarer for ett band.",
     "about": "En praktisk sjekkliste: hva du ser etter i Spotify-profilen, utgivelsestakten, kreditter og bilder, med SOHO Blues Band som eksempel. Skiller seg fra «musikken-bak-listening», som handler om Pedros egen musikk. Trenger Pedros faktiske fremgangsmåte; ingenting skal gjettes."
@@ -196,5 +196,50 @@
     "basis": "Målt i Fractal Flyer: dykket ender på radius 6 × 10⁻²⁹ (video/FACTS.md). Ingen lesertall på temaet hos oss; dette er en satsing på delbarhet.",
     "why": "Et bilde alle forstår uten forkunnskaper, og en forklaring utviklere kan prøve med én linje kode. Tåler tiden bedre enn en språknyhet.",
     "about": "Hvorfor 1,0 og 1,0 + 1e-17 er samme tall i en double, og hvordan perturbasjon løser det: ett punkt med 256 bit på CPU, resten som små forskjeller i f32 på GPU. Video av dykket øverst. Oppfølger til «fraktaler-ett-ar-etter», med lenker begge veier."
+  },
+  {
+    "id": "code-review-er-flaskehalsen",
+    "title": "Når Claude skriver koden, blir code review flaskehalsen",
+    "added": "2026-11-22",
+    "status": "ny",
+    "basis": "Hacker News 7 dager (bare som temasignal): «Harvard researchers find AI coding agents shifted the bottleneck to code review» 328 poeng og 465 kommentarer. Dev.to 7 dager: «AI agents open 17 million pull requests a month. I built a gate that rejects the ones that lie.» 87 reaksjoner.",
+    "why": "Temaet engasjerer utviklere akkurat nå, og Pedro har et eget oppsett for å gjennomgå AI-PR-er (risikonivå, sikkerhet, akseptansekriterier). Innlegget gir leseren en prompt å lime inn.",
+    "about": "Hvordan Pedro lar Claude gjennomgå en PR mot en REVIEW.md med risikonivå LOW/MED/HIGH og en klar dom, og hva et menneske fortsatt må se på. Trenger Pedros egne tall og erfaringer: hvor mange PR-er, hva gjennomgangen fanget og hva den bommet på."
+  },
+  {
+    "id": "dusty-strings-ai",
+    "title": "Er Dusty Strings AI? Samme sjekk, ny artist",
+    "added": "2026-11-22",
+    "status": "avvist",
+    "basis": "Search Console 28 dager: «dusty strings singer ai» 4 visninger på plass 7,2, uten at nettstedet har skrevet om artisten. SOHO Blues Band-innlegget står for 21 av rundt 30 klikk fra Google og 599 visninger; Cloudflare 7 dager: 61 sidevisninger på innlegget på begge språk.",
+    "why": "Lesere søker etter om bestemte artister er AI, og Google sender dem allerede hit. En ny artist med samme metode bygger videre på det eneste innlegget som gir søketrafikk.",
+    "about": "Pedro kjører samme sjekk som for SOHO Blues Band på Dusty Strings og forteller hva han fant. Trenger Pedros egen undersøkelse: om han i det hele tatt har hørt artisten, og hva sporene viser. Artistfakta hentes fra Spotify-API-et."
+  },
+  {
+    "id": "ai-agenter-siterer-oppskriften",
+    "title": "AI-agentene henter oppskriften, ikke meningen",
+    "added": "2027-01-01",
+    "status": "ny",
+    "basis": "Cloudflare 7 dager: 3D-print-innlegget hentet 132 ganger av AI-agenter mot 18 leservisninger; neste innlegg har 28 henting. Search Console 28 dager: samme innlegg bare 48 visninger og 2 klikk fra Google.",
+    "why": "LinkedIn-leseren er utviklere og markedsfolk som vil bli sitert i AI-svar, og standpunktet er at agenter henter innlegg med en konkret oppskrift og målbare tall, ikke meningsinnlegg. Koblingen er Pedros egne måletall fra denne bloggen.",
+    "about": "Hvorfor ett praktisk innlegg får sju ganger så mange agenthentinger som resten, og hva som skiller det fra innleggene agentene overser: oppskrift, versjoner, tall og FAQ. Bygger på tallene fra Cloudflare; hvilke AI-svar som faktisk siterer innlegget må Pedro sjekke selv før det skrives."
+  },
+  {
+    "id": "exit-plan-for-ai-leverandoren",
+    "title": "Vår godkjente AI-leverandør endret reglene. Hva er planen B?",
+    "added": "2027-01-01",
+    "status": "ny",
+    "basis": "Hacker News 7 dager (kun temaidé): «Time to DeClaude» 2077 poeng, «Opus 5.5 is aggressively checking licenses» 556 poeng, «What explains Anthropic's recent string of unpopular decisions?» 128 poeng. Ingen lesertall fra nettstedet bak.",
+    "why": "LinkedIn-leseren er ledere som ruller ut AI i egen bedrift, og standpunktet er at hvert godkjent AI-verktøy trenger en testet exit-plan før leverandøren endrer vilkårene. Koblingen er at Pedro som CAIO har Claude og GitHub Copilot som godkjente verktøy hos Tradesolution.",
+    "about": "Hva en bedrift gjør når den godkjente AI-leverandøren endrer modellens oppførsel eller vilkår: hvilke avhengigheter som binder, hva et bytte koster, og hvordan man tester planen B på forhånd. Trenger Pedros input: om Tradesolution har en slik plan, hva to godkjente verktøy gir av handlingsrom, og om han kan skrive om det offentlig."
+  },
+  {
+    "id": "sju-sporsmal-robotdemo",
+    "title": "Sju spørsmål som avslører om en robotdemo er et produkt",
+    "added": "2027-01-02",
+    "status": "ny",
+    "basis": "Cloudflare 7 dager: 3D-print-innlegget (oppskrift Pedro kan prøve) hentet 125 ganger av AI-agenter mot 20 leservisninger; programmeringsspråk-innlegget 55 mot 5. Praktiske innlegg trekker agenter. Sjekklisten i robotinnlegget (sengetøyprøven, 11 steg) er frøet.",
+    "why": "LinkedIn-leseren er ledere og utviklere som velger AI-verktøy, og standpunktet er at en demo uten publiserte feilrater, ekte hjem og uavhengig test ikke er et produkt. Tie til jobben: Pedro vurderer AI-verktøy som CAIO; det er et blogg-og-LinkedIn-innlegg med ekte verktøy bak, og Pedro må si hvilke spørsmål han selv stiller.",
+    "about": "En sjekkliste leseren kan lime inn i sin egen Claude og bruke på enhver demo: uredigert video, ekte hjem, suksessrate med feilene oppgitt, tid uten operatør, uavhengig anmeldelse, langtidseierskap, hvem som ser dataene. Bruker Figures 56 % mot 9 % og Sundays 99,8 % av oppgavetiden som eksempler, begge fra primærkildene."
   }
 ]

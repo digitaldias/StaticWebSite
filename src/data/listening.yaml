@@ -1,6 +1,11 @@
 # History of the homepage "Listening" pick, newest first. The first entry shows in the Now box.
 # artist and song are required; guest, genres, spotify (artist URL), song_url and note_en / note_nb are optional.
 # Facts come from the Spotify API. It returns no genres, so none are listed.
+- date: 2027-01-02
+  artist: Yussef Dayes
+  spotify: https://open.spotify.com/artist/2rspptKP0lPBdlJJAJHqht
+  song: The Yussef Dayes Experience - Live From Malibu
+  song_url: https://www.youtube.com/watch?v=BnEgnrUCXPY
 - date: 2026-12-29
   artist: Pentatonix
   spotify: https://open.spotify.com/artist/26AHtbjWKiwYzsoGoUZq53

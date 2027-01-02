@@ -60,7 +60,7 @@ defaultContentLanguage = 'en'
     kofi = 'https://ko-fi.com/digitaldias'
   
   [params.currently]
-    building   = "A test of which local models can write a brand new language"
+    building   = "A household inventory a robot could report to"
     tinkering  = "Learning what Blood makes an agent write down"
     annoyed_by = "Claude Desktop still has no proper model router built in"
 
@@ -71,13 +71,13 @@ defaultContentLanguage = 'en'
   # Positions held: refreshed with every new post (CLAUDE.md, "Writing a new blog post").
   # since = month the position was taken (YYYY-MM); post = path of the post that argues it.
   [[params.positions]]
+    text  = "Show me the failure rate before you show me the demo."
+    since = "2027-01"
+    post  = "/blog/2027-01-02-household-humanoid-robot-2030/"
+  [[params.positions]]
     text  = "The next programming language is made for the agent, not for you."
     since = "2026-12"
     post  = "/blog/2026-12-29-ai-agent-programming-language/"
-  [[params.positions]]
-    text  = "Make your cover images locally. Keying gets you close to the hosted models."
-    since = "2026-11"
-    post  = "/blog/2026-11-21-local-ai-blog-cover-images/"
   [[params.positions]]
     text  = "A good team needs a geek who starts and a nerd who finishes."
     since = "2026-11"
@@ -216,17 +216,17 @@ defaultContentLanguage = 'en'
           name = "Full nerd"
           reader = "Du bygger med det: hvordan det virker innvendig, hvorfor det er laget slik og hva det betyr i praksis."
       [languages.nb.params.currently]
-        building   = "En test av hvilke lokale modeller som kan skrive et helt nytt språk"
+        building   = "Et husholdningslager en robot kan rapportere til"
         tinkering  = "Finner ut hva Blood tvinger en agent til å skrive ned"
         annoyed_by = "Claude Desktop mangler fortsatt en skikkelig innebygd modellruter"
+      [[languages.nb.params.positions]]
+        text  = "Vis meg feilraten før du viser meg demoen."
+        since = "2027-01"
+        post  = "/blog/2027-01-02-household-humanoid-robot-2030/"
       [[languages.nb.params.positions]]
         text  = "Det neste programmeringsspråket lages for agenten, ikke for deg."
         since = "2026-12"
         post  = "/blog/2026-12-29-ai-agent-programming-language/"
-      [[languages.nb.params.positions]]
-        text  = "Lag forsidebildene lokalt. Med nøkling kommer du nær de nettbaserte modellene."
-        since = "2026-11"
-        post  = "/blog/2026-11-21-local-ai-blog-cover-images/"
       [[languages.nb.params.positions]]
         text  = "Et godt team trenger en geek som starter og en nerd som fullfører."
         since = "2026-11"
